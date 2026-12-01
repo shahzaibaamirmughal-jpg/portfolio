@@ -1,0 +1,415 @@
+(() => {
+// Each board is cut into 1600px-wide tiles that stack seamlessly, exactly like the Figma board.
+// [full 1600px tiles, height of the last tile, file prefix]
+const D = {"sokcs":[[900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"nest":[17,1205,"c"]};
+const IMGS = {};
+for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
+const CDN = 'https://res.cloudinary.com/exsneqjm/image/upload/';
+const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
+const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='anonymous'; i.decoding='async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+
+const PROJECTS = [
+  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:.70 },
+  { id:'biotan',   name:'Biotan',      role:'Art direction, in-house at Mahmood Group', year:'2026', thumb:0, h:.94 },
+  { id:'hawwal',   name:'Hawwal',      role:'Visual identity', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
+  { id:'keeso',    name:'Keeso',       role:'Brand identity & packaging', year:'2026', tools:'Figma, Illustrator', thumb:8, h:.74,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/keeso-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/keeso-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#2e1a11' } },
+  { id:'obo',      name:'OBO',         role:'Brand identity & guidelines', tools:'Illustrator, Photoshop', thumb:8, h:.88 },
+  { id:'gardians', name:'Gardians',    role:'Board game identity', tools:'Illustrator, Photoshop', thumb:8, h:.66,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/gardians-box.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/gardians-box-poster', after:11, silent:true, label:'Box in motion' } },
+  { id:'woke',     name:'Woke Pixels', role:'Game identity, characters & UI', tools:'Figma, Illustrator', thumb:9, h:.94,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
+  { id:'castle',   name:'Castle Rush', role:'Game design & UI/UX', tools:'Figma, Illustrator', thumb:0, h:.70 },
+  { id:'nest',     name:'Nest & Co',   role:'VR app branding & UX case study', year:'2023', tools:'Figma, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
+];
+PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
+const N = PROJECTS.length, two = n => String(n).padStart(2,'0');
+const nextOf = p => PROJECTS[(p.i+1)%N], prevOf = p => PROJECTS[(p.i-1+N)%N];
+
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+let store = null; try { store = window.sessionStorage; } catch(e) {}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- clock + email ---------- */
+const clock = $('#clock');
+const fmt = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Karachi'});
+const tick = () => clock.textContent = fmt.format(new Date());
+tick(); setInterval(tick, 10000);
+const toast = $('#toast');
+function say(msg){ toast.textContent = msg; toast.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(()=>toast.classList.remove('show'),2200); }
+$('#copy-email').addEventListener('click', async () => {
+  const email = 'shahzaibaamir24@gmail.com';
+  try { await navigator.clipboard.writeText(email); say('Email copied'); }
+  catch(e){ location.href = 'mailto:'+email; }
+});
+
+/* ---------- cursor: pixel reticle that turns into a label ---------- */
+const cur$ = $('#cursor'), curLabel = cur$.querySelector('span');
+if (fine) {
+  document.body.classList.add('has-cursor');
+  let x = -100, y = -100, cx = x, cy = y;
+  addEventListener('pointermove', e => {
+    x = e.clientX; y = e.clientY;
+    const t = e.target.closest && e.target.closest('[data-cursor]');
+    const label = t ? t.dataset.cursor : '';
+    if (label !== curLabel.textContent) curLabel.textContent = label;
+    cur$.classList.toggle('label', !!label);
+    cur$.classList.toggle('link', !label && !!(e.target.closest && e.target.closest('a,button')));
+  }, {passive:true});
+  document.addEventListener('pointerleave', () => cur$.classList.add('gone'));
+  document.addEventListener('pointerenter', () => cur$.classList.remove('gone'));
+  (function loop(){ cx += (x-cx)*.35; cy += (y-cy)*.35; cur$.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+}
+
+/* ---------- strip ---------- */
+const strip = $('#strip'), wrap = document.querySelector('.strip-wrap');
+const hTop = $('#h-top'), hBottom = $('#h-bottom');
+const defTop = hTop.textContent, defBottom = hBottom.textContent;
+const POP = 1.75;
+function unpop(){ strip.classList.remove('popping'); strip.querySelectorAll('.pop').forEach(n => n.classList.remove('pop')); }
+// three copies of the list so the strip can loop forever; the middle copy is "home"
+const COPIES = 3;
+for (let c = 0; c < COPIES; c++) PROJECTS.forEach((p,i) => {
+  const li = document.createElement('li');
+  li.style.height = (p.h*100/1.85).toFixed(1)+'%';
+  if (c !== 1) li.setAttribute('aria-hidden','true');
+  li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}" style="height:100%"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`;
+  const btn = li.firstChild, img = li.querySelector('img');
+  btn.addEventListener('mouseenter', () => {
+    hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
+    const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
+    const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
+    btn.style.transformOrigin = ox + '% 100%';
+    strip.classList.add('popping'); li.classList.add('pop');
+    loadImg(p.slides[0].src);
+  });
+  btn.addEventListener('mouseleave', () => { hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
+  btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
+  btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
+  btn.addEventListener('click', () => { p.li = li; p.thumbImg = img; from = img; location.hash = '#/' + p.id; });
+  if (c === 1) { p.li = li; p.thumbImg = img; }
+  strip.appendChild(li);
+});
+/* ---------- loader: face builds up in pixels while the HP bar fills ---------- */
+(function intro(){
+  const el = $('#intro'), face = $('#intro-face'), nameEl = $('#intro-name'), fill = $('#hp-fill'), num = $('#hp-num');
+  let seen = false; try { seen = store && store.getItem('intro') === '1'; } catch(e){}
+  if (reduce || seen) { el.classList.add('done'); face.classList.add('ready'); return; }
+  const fullName = nameEl.textContent; nameEl.textContent = '';
+  // real loading: fonts, the face itself and the first thumbnails
+  const jobs = [document.fonts ? document.fonts.ready : Promise.resolve(), loadImg(url('face-full.png'))]
+    .concat(PROJECTS.slice(0,4).map(p => p.thumbImg.complete ? Promise.resolve() : new Promise(r => { p.thumbImg.addEventListener('load', r, {once:true}); p.thumbImg.addEventListener('error', r, {once:true}); })));
+  let done = 0, shown = 0; const t0 = performance.now(), MIN = 1500;
+  jobs.forEach(j => j.then(() => done++, () => done++));
+  setTimeout(() => done = jobs.length, 6000);   // never hang on a slow network
+  jobs[1].then(img => { if (!img) return;      // 8-bit build-up of the face
+    const cv = $('#intro-pix'), ctx = cv.getContext('2d'), small = document.createElement('canvas'), sc = small.getContext('2d');
+    const steps = [8,12,18,28,44,70,120,220]; let i = 0;
+    (function step(){ const w = steps[i], h = Math.round(w*1024/764);
+      small.width = w; small.height = h; sc.drawImage(img,0,0,w,h);
+      ctx.imageSmoothingEnabled = false; ctx.clearRect(0,0,764,1024); ctx.drawImage(small,0,0,764,1024);
+      if (++i < steps.length) setTimeout(step, 110); else setTimeout(() => face.classList.add('ready'), 120); })();
+  });
+  (function tick(now){
+    const real = done / jobs.length, time = Math.min(1, (now - t0) / MIN);
+    const goal = Math.min(real, time);
+    shown = Math.min(goal, shown + Math.max((goal - shown) * .2, .015));
+    const k = shown;
+    fill.style.width = (Math.floor(k*25)/25*100) + '%';
+    num.textContent = Math.round(k*100) + '%';
+    nameEl.textContent = fullName.slice(0, Math.round(k*fullName.length));
+    if (k >= .999) {
+      fill.style.width = '100%'; num.textContent = '100%'; nameEl.textContent = fullName;
+      setTimeout(() => { el.classList.add('done'); try { store && store.setItem('intro','1'); } catch(e){} }, 380);
+      return;
+    }
+    requestAnimationFrame(tick);
+  })(t0);
+})();
+
+/* ---------- masthead face: tilts toward the cursor, glasses lift on click ---------- */
+(function mastFace(){
+  const f = $('#mast-face');
+  if (fine && !reduce) addEventListener('pointermove', e => {
+    const r = f.getBoundingClientRect();
+    const dx = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width/2) / 500));
+    const dy = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height/2) / 400));
+    f.style.transform = `rotateY(${dx*35}deg) rotateX(${-dy*28}deg)`;
+  }, {passive:true});
+  f.parentElement.addEventListener('click', () => { f.classList.remove('cool'); void f.offsetWidth; f.classList.add('cool'); });
+})();
+
+/* endless strip: when the view leaves the middle copy, jump by one copy width (invisible) */
+let target = 0, raf = 0, sx = 0, setW = 0;
+const measure = () => { const items = strip.children; setW = items[N].offsetLeft - items[0].offsetLeft; };
+const loopFix = () => {
+  if (!setW) return;
+  if (sx < setW * .5) { sx += setW; target += setW; }
+  else if (sx > setW * 1.5) { sx -= setW; target -= setW; }
+  wrap.scrollLeft = sx;
+};
+const start = () => { measure(); sx = setW; wrap.scrollLeft = sx; };
+const remeasure = () => { const k = setW ? sx / setW : 1; measure(); sx = setW * k; loopFix(); };
+addEventListener('load', start); addEventListener('resize', remeasure);
+strip.querySelectorAll('img').forEach(im => im.complete || im.addEventListener('load', remeasure, {once:true}));
+start();
+wrap.addEventListener('scroll', () => { if (Math.abs(wrap.scrollLeft - sx) > 1) { sx = wrap.scrollLeft; loopFix(); } }, {passive:true});
+wrap.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (!raf) target = sx;
+  target += e.deltaY;
+  if (!raf) raf = requestAnimationFrame(function step(){
+    const d = target - sx;
+    sx += d * (reduce ? 1 : .14); loopFix();
+    raf = Math.abs(d) > .5 ? requestAnimationFrame(step) : 0;
+  });
+}, {passive:false});
+$('#home').addEventListener('wheel', e => { if (!wrap.contains(e.target)) wrap.dispatchEvent(new WheelEvent('wheel', e)); }, {passive:true});
+
+/* ---------- WebGL ripple (blends texture a -> b while moving rect from -> to) ---------- */
+const canvas = $('#gl');
+const gl = reduce ? null : canvas.getContext('webgl', {premultipliedAlpha:false, alpha:true});
+let glReady = false, idxCount, uni = {}, tex;
+function initGL(){
+  const vs = `
+    attribute vec2 a;
+    uniform vec4 uFrom, uTo; uniform vec2 uRes; uniform float uP, uT;
+    varying vec2 vUv; varying float vShade, vP;
+    void main(){
+      vUv = a;
+      float d = distance(a, vec2(.5, 1.));
+      float p = clamp(uP*1.45 - d*.45, 0., 1.);
+      p = p*p*(3.-2.*p);
+      vP = p;
+      vec4 r = mix(uFrom, uTo, p);
+      vec2 pos = r.xy + a*r.zw;
+      float bend = sin(uP*3.14159);
+      float w = sin(a.x*6.2832 + uT*2.2 + a.y*2.) * sin(a.y*3.14159);
+      pos.y += w * bend * 0.045 * r.w;
+      pos.x += sin(a.y*5.5 + uT*1.7) * bend * 0.02 * r.z;
+      vShade = w * bend;
+      vec2 c = pos / uRes * 2. - 1.;
+      gl_Position = vec4(c.x, -c.y, 0., 1.);
+    }`;
+  const fs = `
+    precision mediump float;
+    uniform sampler2D uTex, uTex2; varying vec2 vUv; varying float vShade, vP;
+    void main(){
+      vec4 c = mix(texture2D(uTex, vUv), texture2D(uTex2, vUv), smoothstep(.2, .8, vP));
+      c.rgb *= 1. + vShade*.18;
+      gl_FragColor = c;
+    }`;
+  const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    gl.useProgram(prog);
+    const G = 48, v = [], ix = [];
+    for (let y=0;y<=G;y++) for (let x=0;x<=G;x++) v.push(x/G, y/G);
+    for (let y=0;y<G;y++) for (let x=0;x<G;x++){ const i=y*(G+1)+x; ix.push(i,i+1,i+G+1, i+1,i+G+2,i+G+1); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+    idxCount = ix.length;
+    const loc = gl.getAttribLocation(prog,'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ['uFrom','uTo','uRes','uP','uT','uTex','uTex2'].forEach(n => uni[n] = gl.getUniformLocation(prog,n));
+    tex = [gl.createTexture(), gl.createTexture()];
+    glReady = true;
+  }
+}
+if (gl) {
+  initGL();
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glReady = false; });
+  canvas.addEventListener('webglcontextrestored', initGL);
+}
+function rectOf(el){ const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
+function ripple(a, b, from, to, dur, reverse){
+  return new Promise(res => {
+    if (!glReady || gl.isContextLost() || document.hidden || !a || !b) return res(false);
+    const dpr = Math.min(devicePixelRatio||1, 2);
+    canvas.width = innerWidth*dpr; canvas.height = innerHeight*dpr;
+    gl.viewport(0,0,canvas.width,canvas.height);
+    try {
+      [a,b].forEach((img,k) => {
+        gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, tex[k]);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      });
+    } catch(e){ return res(false); }
+    gl.uniform1i(uni.uTex, 0); gl.uniform1i(uni.uTex2, 1);
+    gl.uniform4f(uni.uFrom, ...from); gl.uniform4f(uni.uTo, ...to);
+    gl.uniform2f(uni.uRes, innerWidth, innerHeight);
+    canvas.style.display = 'block';
+    const guard = setTimeout(() => res(true), dur + 500);
+    const t0 = performance.now();
+    (function frame(now){
+      const k = Math.min(1, (now - t0)/dur), p = reverse ? 1 - k : k;
+      gl.uniform1f(uni.uP, p); gl.uniform1f(uni.uT, (now - t0)/1000);
+      gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0);
+      if (k < 1) requestAnimationFrame(frame); else { clearTimeout(guard); res(true); }
+    })(t0);
+  });
+}
+const hideGL = () => { canvas.style.display = 'none'; };
+const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+
+/* ---------- project view: one long scroll, like the Figma board ---------- */
+const view = $('#project'), scroller = $('#p-scroll'), slidesEl = $('#p-slides');
+const xpFill = $('#xp-fill'), xpStage = $('#xp-stage');
+let cur = null, from = null;
+
+function sideHTML(p, dir){
+  return `<img src="${p.thumbSrc}" crossorigin="anonymous" alt=""><span><em>${dir}</em>${p.name}</span>`;
+}
+function fill(p){
+  $('#p-name').textContent = p.name;
+  const rows = [['Year',p.year],['Role',p.role],['Tools',p.tools]].filter(r => r[1]);
+  $('#p-meta').innerHTML = rows.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const imgs = p.slides.map((s,i) =>
+    `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<2?'eager':'lazy'}">`);
+  if (p.video) { const V = p.video;
+    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
+  slidesEl.innerHTML = imgs.join('');
+  setupVideo();
+  const nx = nextOf(p), pv = prevOf(p);
+  const prevEl = $('#side-prev'), nextEl = $('#side-next'), endEl = $('#p-end');
+  prevEl.href = '#/'+pv.id; prevEl.innerHTML = sideHTML(pv, 'Previous'); prevEl.setAttribute('aria-label', 'Previous project: '+pv.name);
+  nextEl.href = '#/'+nx.id; nextEl.innerHTML = sideHTML(nx, 'Next'); nextEl.setAttribute('aria-label', 'Next project: '+nx.name);
+  endEl.href = '#/'+nx.id;
+  endEl.innerHTML = `<span class="px">Stage clear</span><span class="end-next">Next: ${nx.name}</span><img src="${nx.thumbSrc}" crossorigin="anonymous" alt="">`;
+  xpStage.textContent = `Stage ${two(p.i+1)}/${two(N)}`;
+  scroller.scrollTop = 0; xp();
+  view.classList.remove('cleared');
+  document.title = `${p.name} — Shahzaib Aamir Mughal`;
+}
+let vidObs = null;
+function setupVideo(){
+  if (vidObs) { vidObs.disconnect(); vidObs = null; }
+  const box = slidesEl.querySelector('.p-video'); if (!box) return;
+  const v = box.querySelector('video'), btn = box.querySelector('.p-sound');
+  const sync = () => { btn.textContent = v.muted ? 'Sound off' : 'Sound on'; box.dataset.cursor = v.muted ? 'Sound on' : 'Mute'; box.classList.toggle('live', !v.muted); };
+  if (btn) box.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (v.paused) v.play().catch(()=>{}); sync(); });
+  if (reduce) { v.controls = true; return; }
+  vidObs = new IntersectionObserver(([en]) => { if (en.isIntersecting) v.play().catch(()=>{}); else v.pause(); }, {threshold:.35});
+  vidObs.observe(box);
+}
+function xp(){
+  const max = scroller.scrollHeight - scroller.clientHeight;
+  const k = max > 0 ? scroller.scrollTop / max : 0;
+  xpFill.style.width = (Math.floor(k*20)/20*100) + '%';
+  if (k > .985) view.classList.add('cleared');
+}
+scroller.addEventListener('scroll', xp, {passive:true});
+slidesEl.addEventListener('click', () => { location.hash = '#/'; });
+['#side-prev','#side-next','#p-end'].forEach(s => $(s).addEventListener('click', e => { from = e.currentTarget.querySelector('img'); }));
+
+async function waitFor(img){
+  if (!img || (img.complete && img.naturalWidth)) return;
+  await new Promise(r => { const t = setTimeout(r, 2500), done = () => { clearTimeout(t); r(); };
+    img.addEventListener('load', done, {once:true}); img.addEventListener('error', done, {once:true}); });
+}
+async function openProject(p, src){
+  $('#about').hidden = true; document.body.classList.remove('about-open');
+  const switching = !!cur;
+  const fromImg = src && visible(src) && src.complete && src.naturalWidth && $('#intro').classList.contains('done') ? src : null;
+  const fromRect = fromImg ? rectOf(fromImg) : null;
+  // keep a copy of the source picture: side thumbnails get replaced when the view refills
+  const fromCopy = fromImg ? await loadImg(fromImg.currentSrc || fromImg.src) : null;
+  if (switching) { view.classList.add('swap'); await wait(reduce ? 0 : 220); }
+  cur = p; fill(p);
+  view.hidden = false; view.classList.add('entering');
+  scroller.scrollTop = 0; xp();   // a hidden view keeps its old scroll position, so reset once it is shown
+  const first = slidesEl.firstElementChild;
+  first.style.visibility = 'hidden';
+  let did = false;
+  if (fromCopy) {
+    const sImg = await loadImg(p.slides[0].src);
+    if (!switching) { view.style.background = 'transparent'; p.li.classList.add('is-hidden'); unpop(); }
+    did = await ripple(fromCopy, sImg, fromRect, rectOf(first), 1100);
+    view.style.background = '';
+  }
+  await waitFor(first);
+  first.style.visibility = '';
+  view.classList.remove('entering','swap');
+  hideGL(); p.li.classList.remove('is-hidden');
+  if (!did && !switching) view.animate([{opacity:0},{opacity:1}], {duration: reduce?1:300});
+  scroller.focus({preventScroll:true});
+}
+async function closeProject(){
+  const p = cur;
+  // fold the image nearest the middle of the screen back into its thumbnail
+  let best = null, bestD = 1e9;
+  for (const img of slidesEl.children) {
+    const r = img.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) continue;
+    const d = Math.abs(r.top + r.height/2 - innerHeight/2);
+    if (d < bestD) { bestD = d; best = img; }
+  }
+  // fold back into whichever copy of the tile is nearest the middle of the screen
+  let bd = 1e9; for (let c = 0; c < COPIES; c++) { const li = strip.children[c*N + p.i], r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width/2 - innerWidth/2); if (d < bd) { bd = d; p.li = li; p.thumbImg = li.querySelector('img'); } }
+  const canRipple = glReady && best && best.complete && best.naturalWidth && p.thumbImg.complete;
+  if (canRipple) {
+    const r = p.li.getBoundingClientRect();
+    if (r.right > innerWidth || r.left < 0) { sx += r.left - innerWidth/2 + r.width/2; loopFix(); }
+    const fromR = rectOf(best);
+    view.style.background = 'transparent'; view.classList.add('entering','folding'); best.style.visibility = 'hidden';
+    p.li.classList.add('is-hidden');
+    await ripple(p.thumbImg, best, rectOf(p.thumbImg), fromR, 900, true);
+    p.li.classList.remove('is-hidden'); hideGL();
+  } else {
+    view.animate([{opacity:1},{opacity:0}], {duration: reduce?1:250, fill:'forwards'});
+    await wait(reduce ? 0 : 260);
+  }
+  view.getAnimations().forEach(a => a.cancel());
+  slidesEl.querySelectorAll('video').forEach(v => v.pause());
+  view.hidden = true; view.style.background = ''; view.classList.remove('entering','folding','swap');
+  cur = null; document.title = 'Shahzaib Aamir Mughal — Brand, UI/UX & Game Designer';
+}
+$('#p-close').addEventListener('click', () => { location.hash = '#/'; });
+addEventListener('keydown', e => {
+  if (!cur) { if (e.key === 'Escape' && !$('#about').hidden) location.hash = '#/'; return; }
+  if (e.key === 'Escape') location.hash = '#/';
+  if (e.key === 'ArrowRight') { from = $('#side-next img'); location.hash = '#/'+nextOf(cur).id; }
+  if (e.key === 'ArrowLeft')  { from = $('#side-prev img'); location.hash = '#/'+prevOf(cur).id; }
+});
+
+/* ---------- routing (one transition at a time; the latest request wins) ---------- */
+let want = null, running = false;
+async function route(){
+  want = location.hash.replace(/^#\/?/, '');
+  if (running) return;
+  running = true;
+  while (true) {
+    const h = want, p = PROJECTS.find(x => x.id === h);
+    if (p && cur !== p) { const src = from; from = null; await openProject(p, src); }
+    else if (!p && cur) await closeProject();
+    document.body.classList.toggle('about-open', h === 'about');
+    if (!p) { $('#about').hidden = h !== 'about'; if (h !== 'about') document.title = 'Shahzaib Aamir Mughal — Brand, UI/UX & Game Designer'; }
+    if (want === h) break;
+  }
+  running = false;
+}
+addEventListener('hashchange', route);
+route();
+
+/* ---------- cheat code: up up down down left right left right B A ---------- */
+const code = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let pos = 0;
+addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  pos = k === code[pos] ? pos + 1 : (k === code[0] ? 1 : 0);
+  if (pos === code.length) {
+    pos = 0;
+    const on = document.body.classList.toggle('eight-bit');
+    window.__eightBit = on;
+    say(on ? 'Cheat code accepted: 8-bit mode' : '8-bit mode off');
+  }
+});
+})();
