@@ -79,6 +79,7 @@ for (let c = 0; c < COPIES; c++) PROJECTS.forEach((p,i) => {
   li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}" style="height:100%"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`;
   const btn = li.firstChild, img = li.querySelector('img');
   btn.addEventListener('mouseenter', () => {
+    if (!fine) { loadImg(p.slides[0].src); return; }   // touch: the centred tile names itself instead
     hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
     const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
     const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
@@ -86,7 +87,7 @@ for (let c = 0; c < COPIES; c++) PROJECTS.forEach((p,i) => {
     strip.classList.add('popping'); li.classList.add('pop');
     loadImg(p.slides[0].src);
   });
-  btn.addEventListener('mouseleave', () => { hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
+  btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
   btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
   btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
   btn.addEventListener('click', () => { p.li = li; p.thumbImg = img; from = img; location.hash = '#/' + p.id; });
@@ -157,6 +158,28 @@ addEventListener('load', start); addEventListener('resize', remeasure);
 strip.querySelectorAll('img').forEach(im => im.complete || im.addEventListener('load', remeasure, {once:true}));
 start();
 wrap.addEventListener('scroll', () => { if (Math.abs(wrap.scrollLeft - sx) > 1) { sx = wrap.scrollLeft; loopFix(); } }, {passive:true});
+/* touch screens have no hover: name the project nearest the middle of the screen while the strip slides */
+if (!fine) {
+  let tick = 0, last = -1;
+  const centre = () => {
+    tick = 0;
+    const mid = innerWidth / 2; let best = -1, bd = 1e9;
+    for (let k = 0; k < strip.children.length; k++) {
+      const r = strip.children[k].getBoundingClientRect(), d = Math.abs(r.left + r.width/2 - mid);
+      if (d < bd) { bd = d; best = k; }
+    }
+    if (best < 0) return;
+    const i = best % N;
+    if (i === last) return; last = i;
+    const p = PROJECTS[i];
+    hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
+  };
+  const queue = () => { if (!tick) tick = requestAnimationFrame(centre); };
+  wrap.addEventListener('scroll', queue, {passive:true});
+  addEventListener('resize', queue);
+  addEventListener('load', () => setTimeout(centre, 60));
+  setTimeout(centre, 400);
+}
 wrap.addEventListener('wheel', e => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
