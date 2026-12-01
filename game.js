@@ -47,7 +47,8 @@ html.glitching body>*:not(#gw):not(canvas){animation:glJ .12s steps(2) infinite}
 @keyframes glS{50%{transform:translateY(7px);opacity:.5}}
 #game{position:fixed;inset:0;z-index:95;background:#0d0c09;font-family:"Silkscreen",monospace;color:var(--paper)}
 #game[hidden]{display:none}
-#game canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#game{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#game canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 .g-hud{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;pointer-events:none}
 .g-hp{display:flex;align-items:center;gap:8px}
 .g-hp span.bar{width:120px;height:10px;border:1px solid var(--paper);padding:1px;display:block}
@@ -172,12 +173,17 @@ function startGame(){
   const hpBar = root.querySelector('.g-hp i'), scoreEl = root.querySelector('.g-score'), lootEls = [...root.querySelectorAll('.g-loot b')],
         pop = root.querySelector('.g-pop'), toastEl = root.querySelector('.g-toast');
   const icons = WORK.map(w => { const i = new Image(); i.crossOrigin = 'anonymous'; i.src = w.src; return i; });
-  const S = { W:0, H:200, px:0, x:0, keys:{}, mouseX:null, bullets:[], ebul:[], mobs:[], drops:[], parts:[], stars:[],
+  const S = { W:0, H:200, G:200, px:0, x:0, keys:{}, mouseX:null, bullets:[], ebul:[], mobs:[], drops:[], parts:[], stars:[],
               hp:5, score:0, t:0, last:performance.now(), spawn:0, cool:0, firing:false, over:false, raf:0, inv:0 };
   function size(){
-    S.px = Math.max(2, innerHeight / S.H); S.W = Math.round(innerWidth / S.px);
+    // landscape: fixed 200px-tall field. portrait phones: size the field by width (~150px) so sprites stay small
+    if (innerHeight > innerWidth * 1.15) { S.px = Math.max(2, innerWidth / 150); S.H = Math.round(innerHeight / S.px); }
+    else { S.H = 200; S.px = Math.max(2, innerHeight / S.H); }
+    S.W = Math.round(innerWidth / S.px);
+    // keep the ship clear of the project bar at the bottom (~70 css px)
+    S.G = S.H - Math.max(0, Math.ceil(70 / S.px) - 12);
+    S.x = Math.max(6, Math.min(S.W - 6, S.x || S.W / 2));
     cv.width = S.W; cv.height = S.H; ctx.imageSmoothingEnabled = false;
-    if (!S.x) S.x = S.W / 2;
     S.stars = Array.from({length: Math.round(S.W*S.H/180)}, () => ({x: Math.random()*S.W, y: Math.random()*S.H, s: Math.random()*.6+.2}));
   }
   size(); addEventListener('resize', size);
@@ -190,8 +196,25 @@ function startGame(){
     if (e.type === 'keydown' && e.key.toLowerCase() === 'r' && S.over) restart();
   };
   addEventListener('keydown', key, true); addEventListener('keyup', key, true);
-  cv.addEventListener('pointermove', e => { S.mouseX = e.clientX / S.px; });
-  cv.addEventListener('pointerdown', e => { S.mouseX = e.clientX / S.px; S.firing = true; });
+  // mouse: the ship follows the pointer. touch: drag anywhere to slide the ship (relative, so the finger never hides it), hold to fire
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); S.firing = true;
+    if (e.pointerType === 'mouse') S.mouseX = e.clientX / S.px;
+    else { drag = {id: e.pointerId, x0: e.clientX, s0: S.x}; S.mouseX = S.x; try { cv.setPointerCapture(e.pointerId); } catch(_){} }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') { S.mouseX = e.clientX / S.px; return; }
+    if (drag && e.pointerId === drag.id) {
+      e.preventDefault();
+      let t = drag.s0 + (e.clientX - drag.x0) / S.px * 1.4;
+      if (t < 6 || t > S.W - 6) { t = Math.max(6, Math.min(S.W - 6, t)); drag.x0 = e.clientX; drag.s0 = t; }  // no dead zone when reversing at the edge
+      S.mouseX = t;
+    }
+  });
+  const lift = e => { if (drag && e.pointerId === drag.id) { drag = null; S.firing = false; } };
+  cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+  cv.addEventListener('touchmove', e => e.preventDefault(), {passive:false});
   const up = () => S.firing = false; addEventListener('pointerup', up);
   root.querySelector('.g-x').addEventListener('click', endGame);
 
@@ -239,7 +262,7 @@ function startGame(){
     if (S.mouseX != null) S.x += (S.mouseX - S.x) * Math.min(1, dt*12);
     S.x = Math.max(6, Math.min(S.W - 6, S.x));
     S.cool -= dt;
-    if ((k[' '] || S.firing) && S.cool <= 0) { S.bullets.push({x: Math.round(S.x), y: S.H - 22}); S.cool = .18; }
+    if ((k[' '] || S.firing) && S.cool <= 0) { S.bullets.push({x: Math.round(S.x), y: S.G - 22}); S.cool = .18; }
     S.bullets.forEach(b => b.y -= 220*dt); S.bullets = S.bullets.filter(b => b.y > -4);
     S.spawn -= dt;
     if (S.spawn <= 0) { spawnMob(); S.spawn = Math.max(.35, 1.4 - S.score/400); }
@@ -252,15 +275,15 @@ function startGame(){
         if (m.hp <= 0) { m.dead = true; S.score += m.k === 'm3' ? 30 : m.k === 'm2' ? 20 : 10; boom(m.x + m.w/2, m.y + 4, MCOL[m.k]); dropLoot(m); }
       }
       if (!m.dead && m.y > S.H) { m.dead = true; hit(); }
-      if (!m.dead && Math.abs(m.x + m.w/2 - S.x) < m.w/2 + 4 && m.y + m.h > S.H - 22 && m.y < S.H - 10) { m.dead = true; boom(S.x, S.H-16, '#ee3e23'); hit(); }
+      if (!m.dead && Math.abs(m.x + m.w/2 - S.x) < m.w/2 + 4 && m.y + m.h > S.G - 22 && m.y < S.G - 10) { m.dead = true; boom(S.x, S.G-16, '#ee3e23'); hit(); }
     }
     S.bullets = S.bullets.filter(b => !b.dead); S.mobs = S.mobs.filter(m => !m.dead);
     S.ebul.forEach(b => b.y += 90*dt);
-    for (const b of S.ebul) if (Math.abs(b.x - S.x) < 5 && b.y > S.H - 22 && b.y < S.H - 10) { b.dead = true; hit(); }
+    for (const b of S.ebul) if (Math.abs(b.x - S.x) < 5 && b.y > S.G - 22 && b.y < S.G - 10) { b.dead = true; hit(); }
     S.ebul = S.ebul.filter(b => !b.dead && b.y < S.H + 4);
     for (const d of S.drops) {
       d.y += 40*dt;
-      if (Math.abs(d.x + 8 - S.x) < 12 && d.y + 12 > S.H - 22 && d.y < S.H - 8) {
+      if (Math.abs(d.x + 8 - S.x) < 12 && d.y + 12 > S.G - 22 && d.y < S.G - 8) {
         d.dead = true; S.score += 50;
         if (caught[d.i] < NEED) { caught[d.i]++; say(caught[d.i] >= NEED ? 'Unlocked: ' + WORK[d.i].name : WORK[d.i].name + ' ' + caught[d.i] + '/' + NEED); }
         hud(); if (caught.every(c => c >= NEED)) finish(true);
@@ -278,7 +301,7 @@ function startGame(){
   }
   function hit(){
     if (S.inv > 0) return;
-    S.hp--; S.inv = 1; boom(S.x, S.H - 16, '#ee3e23', 18); hud();
+    S.hp--; S.inv = 1; boom(S.x, S.G - 16, '#ee3e23', 18); hud();
     if (S.hp <= 0) finish(false);
   }
   function draw(){
@@ -295,14 +318,14 @@ function startGame(){
     }
     for (const p of S.parts) { ctx.fillStyle = p.col; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
     if (!S.over && (S.inv <= 0 || Math.floor(S.t*12) % 2)) {
-      const sx = Math.round(S.x) - 5, sy = S.H - 22;
+      const sx = Math.round(S.x) - 5, sy = S.G - 22;
       drawSpr(ctx, SPR.ship, sx, sy, '#ece7dc');
       if (f || S.keys[' '] || S.firing) drawSpr(ctx, SPR.flame.slice(0, f+1), sx, sy + 9, '#f9a21b');
     }
   }
   G = { root, key, S, size, up };
   hud(); S.last = performance.now(); S.raf = requestAnimationFrame(frame);
-  say('Shoot the monsters. Catch the hidden work.');
+  say(matchMedia('(pointer:coarse)').matches ? 'Drag to move. Hold to fire.' : 'Shoot the monsters. Catch the hidden work.');
 }
 function endGame(){
   if (!G) return;
