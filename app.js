@@ -361,7 +361,8 @@ async function openProject(p, src){
   await waitFor(first);
   first.style.visibility = '';
   view.classList.remove('entering','swap');
-  hideGL(); p.li.classList.remove('is-hidden');
+  hideGL();
+  { const li = p.li; setTimeout(() => { if (!view.classList.contains('folding')) li.classList.remove('is-hidden'); }, 450); }   // after the page has faded over it
   if (!did && !switching) view.animate([{opacity:0},{opacity:1}], {duration: reduce?1:300});
   scroller.focus({preventScroll:true});
 }

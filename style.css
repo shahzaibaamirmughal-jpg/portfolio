@@ -116,6 +116,10 @@ body.about-open #home{visibility:hidden}
 .side-prev{left:var(--pad)}
 .side-next{right:var(--pad);text-align:right}
 #project.entering .p-head,#project.entering .p-close,#project.entering .p-side,#project.entering .xp{opacity:0}
+/* while the opening ripple flies in, show only the slide it lands on; the rest fades in after (matters on phones, where slide 1 is short) */
+#project{transition:background-color .35s ease}
+#project.entering .p-slides>*:not(:first-child),#project.entering .p-scroll>*:not(.p-head):not(.p-slides){opacity:0}
+.p-slides>*:not(:first-child),.p-scroll>*:not(.p-head):not(.p-slides){transition:opacity .45s ease .08s}
 .p-head,.p-close,.xp{transition:opacity .4s ease .1s}
 #project.folding .p-scroll>*:not(.p-slides),#project.folding .p-slides img{opacity:0}
 #project.swap .p-scroll{opacity:0;transition:opacity .2s}
