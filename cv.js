@@ -1,6 +1,6 @@
 // Logo (and About link) download the CV as a PDF.
 (() => {
-const SRC = 'https://res.cloudinary.com/exsneqjm/raw/upload/portfolio/shahzaib-cv.txt';
+const SRC = 'https://res.cloudinary.com/exsneqjm/raw/upload/portfolio/shahzaib-cv-v2.txt';
 const toast = document.getElementById('toast');
 const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('show'), 2200); };
 let blob = null;
