@@ -84,7 +84,8 @@ addEventListener('blur', () => hoverTarget = 0);
 const t0 = performance.now();
 function frame(now){
   // pause while a project covers the screen or the tab is hidden
-  const covered = !document.getElementById('project').hidden || !!document.getElementById('game');
+  // pause while a project is open, the game runs, or a page transition is drawing (frees the GPU for it)
+  const covered = !document.getElementById('project').hidden || !!document.getElementById('game') || document.documentElement.classList.contains('rippling');
   if (ready && !covered && !document.hidden && !gl.isContextLost()) {
     m.x += (target.x - m.x) * .08; m.y += (target.y - m.y) * .08;
     if (now - lastMove > 2500) hoverTarget = .35;           // settle, but keep a faint swell

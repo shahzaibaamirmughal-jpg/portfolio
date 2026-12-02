@@ -86,13 +86,13 @@ for (let c = 0; c < COPIES; c++) {
       + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
     const btn = li.firstChild, img = li.querySelector('img');
     btn.addEventListener('mouseenter', () => {
-      if (!fine) { loadImg(p.slides[0].src); return; }   // touch: the centred tile names itself instead
+      if (!fine) { firstSlide(p); return; }   // touch: the centred tile names itself instead
       hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
       const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
       const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
       btn.style.transformOrigin = ox + '% 100%';
       strip.classList.add('popping'); li.classList.add('pop');
-      loadImg(p.slides[0].src);
+      firstSlide(p);
     });
     btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
     btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
@@ -271,13 +271,32 @@ if (gl) {
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); glReady = false; });
   canvas.addEventListener('webglcontextrestored', initGL);
 }
+// get a picture ready for the GPU without freezing the page: decode it and shrink it to <=1024px
+// on a background thread (createImageBitmap), so the first frames of the ripple don't hitch
+async function prep(img){
+  if (!img) return null;
+  try { if (img.decode) await img.decode(); } catch(e) {}
+  if (!img.naturalWidth) return null;
+  if (window.createImageBitmap) {
+    try {
+      const w = Math.min(1024, img.naturalWidth), h = Math.max(1, Math.round(img.naturalHeight * w / img.naturalWidth));
+      return await createImageBitmap(img, {resizeWidth:w, resizeHeight:h, resizeQuality:'medium'});
+    } catch(e) {}
+  }
+  return img;
+}
+const slideCache = new Map();   // first slide of each project, decoded once (on hover) and reused
+function firstSlide(p){
+  if (!slideCache.has(p.id)) slideCache.set(p.id, loadImg(p.slides[0].src).then(prep));
+  return slideCache.get(p.id);
+}
 function rectOf(el){ const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
 function ripple(a, b, from, to, dur, reverse){
   return new Promise(res => {
     if (!glReady || gl.isContextLost() || document.hidden || !a || !b) return res(false);
-    const dpr = Math.min(devicePixelRatio||1, 2);
-    canvas.width = innerWidth*dpr; canvas.height = innerHeight*dpr;
-    gl.viewport(0,0,canvas.width,canvas.height);
+    const dpr = Math.min(devicePixelRatio||1, 2), cw = Math.round(innerWidth*dpr), ch = Math.round(innerHeight*dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }   // resizing reallocates the buffer: only when needed
+    gl.viewport(0,0,cw,ch);
     try {
       [a,b].forEach((img,k) => {
         gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, tex[k]);
@@ -290,19 +309,22 @@ function ripple(a, b, from, to, dur, reverse){
     gl.uniform1i(uni.uTex, 0); gl.uniform1i(uni.uTex2, 1);
     gl.uniform4f(uni.uFrom, ...from); gl.uniform4f(uni.uTo, ...to);
     gl.uniform2f(uni.uRes, innerWidth, innerHeight);
-    canvas.style.display = 'block';
-    const guard = setTimeout(() => res(true), dur + 500);
-    const t0 = performance.now();
-    (function frame(now){
-      const k = Math.min(1, (now - t0)/dur), p = reverse ? 1 - k : k;
-      gl.uniform1f(uni.uP, p); gl.uniform1f(uni.uT, (now - t0)/1000);
+    canvas.style.display = 'block'; document.documentElement.classList.add('rippling');
+    const guard = setTimeout(() => res(true), dur + 800);
+    // the clock starts on the second painted frame, after the page has settled under the canvas,
+    // so a slow first frame (repaint, texture upload) can't make the ripple jump ahead
+    let t0 = null, warm = 0;
+    requestAnimationFrame(function frame(now){
+      if (t0 === null && ++warm >= 2) t0 = now;
+      const k = t0 === null ? 0 : Math.min(1, (now - t0)/dur), p = reverse ? 1 - k : k;
+      gl.uniform1f(uni.uP, p); gl.uniform1f(uni.uT, t0 === null ? 0 : (now - t0)/1000);
       gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawElements(gl.TRIANGLES, idxCount, gl.UNSIGNED_SHORT, 0);
       if (k < 1) requestAnimationFrame(frame); else { clearTimeout(guard); res(true); }
-    })(t0);
+    });
   });
 }
-const hideGL = () => { canvas.style.display = 'none'; };
+const hideGL = () => { canvas.style.display = 'none'; document.documentElement.classList.remove('rippling'); };
 const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
 
 /* ---------- project view: one long scroll, like the Figma board ---------- */
@@ -366,7 +388,7 @@ async function openProject(p, src){
   const fromImg = src && visible(src) && src.complete && src.naturalWidth && $('#intro').classList.contains('done') ? src : null;
   const fromRect = fromImg ? rectOf(fromImg) : null;
   // keep a copy of the source picture: side thumbnails get replaced when the view refills
-  const fromCopy = fromImg ? await loadImg(fromImg.currentSrc || fromImg.src) : null;
+  const fromCopy = fromImg ? await prep(fromImg) : null;   // a bitmap copy: the side thumbnails get replaced when the view refills
   if (switching) { view.classList.add('swap'); await wait(reduce ? 0 : 220); }
   cur = p; fill(p);
   view.hidden = false; view.classList.add('entering');
@@ -375,7 +397,7 @@ async function openProject(p, src){
   first.style.visibility = 'hidden';
   let did = false;
   if (fromCopy) {
-    const sImg = await loadImg(p.slides[0].src);
+    const sImg = await firstSlide(p);
     if (!switching) { view.style.background = 'transparent'; p.li.classList.add('is-hidden'); unpop(); }
     did = await ripple(fromCopy, sImg, fromRect, rectOf(first), 1100);
     view.style.background = '';
@@ -404,10 +426,11 @@ async function closeProject(){
   if (canRipple) {
     const r = p.li.getBoundingClientRect();
     if (r.right > innerWidth || r.left < 0) { sx += r.left - innerWidth/2 + r.width/2; loopFix(); }
+    const [tA, tB] = await Promise.all([prep(p.thumbImg), prep(best)]);
     const fromR = rectOf(best);
     view.style.background = 'transparent'; view.classList.add('entering','folding'); best.style.visibility = 'hidden';
     p.li.classList.add('is-hidden');
-    await ripple(p.thumbImg, best, rectOf(p.thumbImg), fromR, 900, true);
+    await ripple(tA, tB, rectOf(p.thumbImg), fromR, 900, true);
     p.li.classList.remove('is-hidden'); hideGL();
   } else {
     view.animate([{opacity:1},{opacity:0}], {duration: reduce?1:250, fill:'forwards'});
