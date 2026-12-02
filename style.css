@@ -193,3 +193,15 @@ body.eight-bit{font-family:"Silkscreen",monospace}
   *{transition-duration:.01ms!important}
   .face .brows,.face .stache,.face .glint::before{animation:none}
 }
+
+/* phone zoom viewer for case-study slides */
+#zoom{position:fixed;inset:0;z-index:45;background:#0d0c09}
+#zoom[hidden]{display:none}
+.z-sc{position:absolute;inset:0;display:grid;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.z-sc::-webkit-scrollbar{display:none}
+.z-sc img{display:block;width:260%;max-width:none;height:auto;margin:auto}   /* centred when smaller than the screen, scrollable when bigger */
+.z-sc.fit img{width:100%}
+.z-x{position:fixed;top:12px;right:12px;z-index:2;background:var(--ink);color:var(--paper);border:0;padding:10px 14px;font-size:12px;box-shadow:0 0 0 1px var(--faint)}
+.z-hint{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;background:var(--ink);color:var(--dim);padding:7px 10px;font-size:10px;white-space:nowrap;pointer-events:none;animation:zh 3.2s forwards}
+@keyframes zh{0%,75%{opacity:1}100%{opacity:0}}
+body.zooming{overflow:hidden}

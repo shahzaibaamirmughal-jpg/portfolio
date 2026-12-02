@@ -386,7 +386,46 @@ function xp(){
   if (k > .985) view.classList.add('cleared');
 }
 scroller.addEventListener('scroll', xp, {passive:true});
-slidesEl.addEventListener('click', () => { location.hash = '#/'; });
+/* ---------- phones: tap a slide to read it up close (desktop: a click on a slide goes back home) ---------- */
+const zoom = document.createElement('div');
+zoom.id = 'zoom'; zoom.hidden = true;
+zoom.innerHTML = '<div class="z-sc"><img alt=""></div><button type="button" class="z-x px">Close</button><span class="z-hint px">Drag to look around. Double-tap to fit.</span>';
+document.body.appendChild(zoom);
+const zSc = zoom.querySelector('.z-sc'), zImg = zoom.querySelector('img');
+let zFit = false;
+function zoomTo(rx, ry){
+  zSc.classList.toggle('fit', zFit);
+  if (zFit) return;
+  requestAnimationFrame(() => {
+    zSc.scrollLeft = rx * zImg.clientWidth - zSc.clientWidth / 2;
+    zSc.scrollTop  = ry * zImg.clientHeight - zSc.clientHeight / 2;
+  });
+}
+function openZoom(img, e){
+  const r = img.getBoundingClientRect();
+  const rx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), ry = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  zImg.src = img.currentSrc || img.src; zImg.alt = img.alt;
+  zFit = false; zoom.hidden = false; document.body.classList.add('zooming');
+  const go = () => zoomTo(rx, ry);
+  zImg.complete ? go() : zImg.addEventListener('load', go, {once:true});
+}
+function closeZoom(){ zoom.hidden = true; document.body.classList.remove('zooming'); zImg.removeAttribute('src'); }
+zoom.querySelector('.z-x').addEventListener('click', closeZoom);
+let zLast = 0;
+zImg.addEventListener('click', e => {   // double-tap toggles fit / zoom, keeping the tapped spot in view
+  const now = performance.now();
+  if (now - zLast < 320) {
+    const r = zImg.getBoundingClientRect();
+    const rx = (e.clientX - r.left) / r.width, ry = (e.clientY - r.top) / r.height;
+    zFit = !zFit; zoomTo(rx, ry); zLast = 0;
+  } else zLast = now;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && !zoom.hidden) { e.stopImmediatePropagation(); closeZoom(); } }, true);
+addEventListener('hashchange', () => { if (!zoom.hidden) closeZoom(); });
+slidesEl.addEventListener('click', e => {
+  if (!fine && e.target.tagName === 'IMG') { openZoom(e.target, e); return; }
+  location.hash = '#/';
+});
 ['#side-prev','#side-next','#p-end'].forEach(s => {
   const a = $(s);
   a.addEventListener('click', e => { from = e.currentTarget.querySelector('img'); });
@@ -429,6 +468,8 @@ async function openProject(p, src){
   { const li = p.li; setTimeout(() => { if (!view.classList.contains('folding')) li.classList.remove('is-hidden'); }, 450); }   // after the page has faded over it
   if (!did && !switching) view.animate([{opacity:0},{opacity:1}], {duration: reduce?1:300});
   scroller.focus({preventScroll:true});
+  if (!fine) { let seen = false; try { seen = store && store.getItem('zoomhint') === '1'; } catch(e){}
+    if (!seen) { setTimeout(() => say('Tap any slide to zoom in'), 900); try { store && store.setItem('zoomhint','1'); } catch(e){} } }
   // get the neighbours ready, so the side thumbnails open without a wait
   setTimeout(() => { if (cur === p) { firstSlide(nextOf(p)); firstSlide(prevOf(p)); } }, 1200);
 }
