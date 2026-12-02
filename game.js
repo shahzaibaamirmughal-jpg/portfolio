@@ -98,7 +98,7 @@ const about = document.getElementById('about'), hint = about.querySelector('.hin
 const cue = document.createElement('div'); cue.id = 'scroll-cue'; cue.setAttribute('aria-hidden', 'true');
 cue.innerHTML = '<span>Scroll</span><i>\u2193</i>'; document.body.appendChild(cue);
 const cueCheck = () => {
-  const end = about.scrollTop + about.clientHeight >= about.scrollHeight - 40;
+  const end = about.scrollTop > 40 || about.scrollTop + about.clientHeight >= about.scrollHeight - 40;   // a hint only: gone once you start scrolling, so it never sits on the text
   cue.classList.toggle('off', about.hidden || end);
 };
 about.addEventListener('scroll', cueCheck, {passive:true});
