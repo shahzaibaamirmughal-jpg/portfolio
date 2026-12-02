@@ -287,8 +287,11 @@ async function prep(img){
 }
 const slideCache = new Map();   // first slide of each project, decoded once (on hover) and reused
 function firstSlide(p){
-  if (!slideCache.has(p.id)) slideCache.set(p.id, loadImg(p.slides[0].src).then(prep));
-  return slideCache.get(p.id);
+  if (slideCache.has(p.id)) { const v = slideCache.get(p.id); slideCache.delete(p.id); slideCache.set(p.id, v); return v; }
+  const v = loadImg(p.slides[0].src).then(prep);
+  slideCache.set(p.id, v);
+  if (slideCache.size > 5) slideCache.delete(slideCache.keys().next().value);
+  return v;
 }
 function rectOf(el){ const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }
 function ripple(a, b, from, to, dur, reverse){
@@ -375,7 +378,11 @@ function xp(){
 }
 scroller.addEventListener('scroll', xp, {passive:true});
 slidesEl.addEventListener('click', () => { location.hash = '#/'; });
-['#side-prev','#side-next','#p-end'].forEach(s => $(s).addEventListener('click', e => { from = e.currentTarget.querySelector('img'); }));
+['#side-prev','#side-next','#p-end'].forEach(s => {
+  const a = $(s);
+  a.addEventListener('click', e => { from = e.currentTarget.querySelector('img'); });
+  a.addEventListener('pointerenter', () => { const t = PROJECTS.find(x => '#/' + x.id === a.getAttribute('href')); if (t) firstSlide(t); });
+});
 
 async function waitFor(img){
   if (!img || (img.complete && img.naturalWidth)) return;
@@ -387,9 +394,10 @@ async function openProject(p, src){
   const switching = !!cur;
   const fromImg = src && visible(src) && src.complete && src.naturalWidth && $('#intro').classList.contains('done') ? src : null;
   const fromRect = fromImg ? rectOf(fromImg) : null;
-  // keep a copy of the source picture: side thumbnails get replaced when the view refills
-  const fromCopy = fromImg ? await prep(fromImg) : null;   // a bitmap copy: the side thumbnails get replaced when the view refills
-  if (switching) { view.classList.add('swap'); await wait(reduce ? 0 : 220); }
+  // prepare both pictures while the old project fades out, instead of one after the other
+  const slideP = firstSlide(p);
+  if (switching) view.classList.add('swap');
+  const [fromCopy] = await Promise.all([fromImg ? prep(fromImg) : null, switching ? wait(reduce ? 0 : 200) : null]);
   cur = p; fill(p);
   view.hidden = false; view.classList.add('entering');
   scroller.scrollTop = 0; xp();   // a hidden view keeps its old scroll position, so reset once it is shown
@@ -397,7 +405,7 @@ async function openProject(p, src){
   first.style.visibility = 'hidden';
   let did = false;
   if (fromCopy) {
-    const sImg = await firstSlide(p);
+    const sImg = await slideP;
     if (!switching) { view.style.background = 'transparent'; p.li.classList.add('is-hidden'); unpop(); }
     did = await ripple(fromCopy, sImg, fromRect, rectOf(first), 1100);
     view.style.background = '';
@@ -409,6 +417,8 @@ async function openProject(p, src){
   { const li = p.li; setTimeout(() => { if (!view.classList.contains('folding')) li.classList.remove('is-hidden'); }, 450); }   // after the page has faded over it
   if (!did && !switching) view.animate([{opacity:0},{opacity:1}], {duration: reduce?1:300});
   scroller.focus({preventScroll:true});
+  // get the neighbours ready, so the side thumbnails open without a wait
+  setTimeout(() => { if (cur === p) { firstSlide(nextOf(p)); firstSlide(prevOf(p)); } }, 1200);
 }
 async function closeProject(){
   const p = cur;

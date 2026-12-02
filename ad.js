@@ -130,7 +130,13 @@ function biotan(name, A, mark){
   scroller.insertBefore(el, end);
   wire(el, '.bt-reel');
 }
-new MutationObserver(build).observe(slides, {childList:true});
+// build the art-direction section after the page transition, not during it (it adds videos and many images)
+let later = 0;
+new MutationObserver(() => {
+  const old = scroller.querySelector('.p-ad'); if (old) old.remove();
+  if (obs) { obs.disconnect(); obs = null; }
+  clearTimeout(later); later = setTimeout(build, 1250);
+}).observe(slides, {childList:true});
 new MutationObserver(() => { if (view.hidden) view.querySelectorAll('.p-ad video').forEach(v => { v.pause(); v.muted = true; }); }).observe(view, {attributes:true, attributeFilter:['hidden']});
 if (slides.children.length) build();
 })();
