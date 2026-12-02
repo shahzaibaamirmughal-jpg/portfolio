@@ -482,6 +482,9 @@ async function openProject(p, src){
   scroller.scrollTop = 0; xp();   // a hidden view keeps its old scroll position, so reset once it is shown
   const first = slidesEl.firstElementChild;
   first.style.visibility = 'hidden';
+  // switching projects: bring the new page in while the picture flies, instead of after it lands
+  // (it used to stay faded out under the ripple and blink in at the end, which read as a stutter)
+  if (switching) { void view.offsetWidth; view.classList.remove('swap'); }
   let did = false;
   if (fromCopy) {
     const sImg = await slideP;

@@ -260,3 +260,4 @@ body.zooming{overflow:hidden}
   #about{padding-top:110px;-webkit-mask-image:linear-gradient(transparent 0,transparent 80px,#000 110px);mask-image:linear-gradient(transparent 0,transparent 80px,#000 110px)}
 }
 .p-did{max-width:62ch;margin-top:14px;padding-bottom:10px;color:var(--paper);opacity:.78;line-height:1.45}
+#project.entering .p-scroll{transition:opacity .25s ease}
