@@ -196,11 +196,12 @@ if (!fine) {
     const p = PROJECTS[i];
     hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
   };
-  const queue = () => { if (!tick) tick = requestAnimationFrame(centre); };
+  // the heading keeps the name until the visitor starts swiping
+  let touched = false;
+  const queue = () => { if (touched && !tick) tick = requestAnimationFrame(centre); };
+  wrap.addEventListener('touchstart', () => { touched = true; }, {passive:true});
   wrap.addEventListener('scroll', queue, {passive:true});
   addEventListener('resize', queue);
-  addEventListener('load', () => setTimeout(centre, 60));
-  setTimeout(centre, 400);
 }
 wrap.addEventListener('wheel', e => {
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
