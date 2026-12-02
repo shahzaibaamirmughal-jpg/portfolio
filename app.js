@@ -75,11 +75,14 @@ const defTop = hTop.textContent, defBottom = hBottom.textContent;
 const POP = 1.75;
 function unpop(){ strip.classList.remove('popping'); strip.querySelectorAll('.pop').forEach(n => n.classList.remove('pop')); strip.querySelectorAll('li').forEach(n => n.style.transform = ''); }
 // make room for a popped tile: its neighbours slide aside by exactly the width it grows, so none is covered
+// the hovered tile itself never moves (it keeps whatever offset it already had), so the cursor stays on it while the rest re-arrange
 function makeRoom(li, ox, w){
   const total = (POP - 1) * w, left = total * ox / 100, right = total - left;
+  const m = /translateX\((-?[\d.]+)px\)/.exec(li.style.transform || ''), base = m ? +m[1] : 0;
   let before = true;
-  for (const n of strip.children) { if (n === li) { before = false; continue; } n.style.transform = `translateX(${before ? -left : right}px)`; }
+  for (const n of strip.children) { if (n === li) { before = false; continue; } n.style.transform = `translateX(${base + (before ? -left : right)}px)`; }
 }
+let leaveT = 0;   // leaving one tile for the next must not reset the row in between, or it jumps under the cursor
 // three copies of the list so the strip can loop forever; the middle copy is "home".
 // each copy = the projects, then one locked "Stage ??" that opens the hidden game
 const COPIES = 3, M = N + 1;
@@ -101,10 +104,11 @@ for (let c = 0; c < COPIES; c++) {
       const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
       const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
       btn.style.transformOrigin = ox + '% 100%';
+      clearTimeout(leaveT); strip.querySelectorAll('.pop').forEach(n => { if (n !== li) n.classList.remove('pop'); });
       strip.classList.add('popping'); li.classList.add('pop'); makeRoom(li, ox, r.width);
       firstSlide(p); thumbReady(img);
     });
-    btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
+    btn.addEventListener('mouseleave', () => { if (!fine) return; clearTimeout(leaveT); leaveT = setTimeout(() => { hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); }, 140); });
     btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
     btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
     btn.addEventListener('pointerdown', () => { firstSlide(p); thumbReady(img); });
@@ -119,8 +123,10 @@ for (let c = 0; c < COPIES; c++) {
   if (c !== 1) li.setAttribute('aria-hidden','true');
   li.innerHTML = `<button type="button" data-cursor="Locked" aria-label="Locked stage: play the hidden game"${c!==1?' tabindex="-1"':''}><span class="lock">${QSVG}</span></button><span class="lv px" aria-hidden="true"><i>Stage ??</i> Locked</span>`;
   const btn = li.firstChild;
-  btn.addEventListener('mouseenter', () => { if (!fine) return; hTop.textContent = LOCK.top; hBottom.textContent = LOCK.bottom; strip.classList.add('popping'); li.classList.add('pop'); btn.style.transformOrigin = '50% 100%'; });
-  btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
+  btn.addEventListener('mouseenter', () => { if (!fine) return; clearTimeout(leaveT); hTop.textContent = LOCK.top; hBottom.textContent = LOCK.bottom;
+    strip.querySelectorAll('.pop').forEach(n => { if (n !== li) n.classList.remove('pop'); });
+    strip.classList.add('popping'); li.classList.add('pop'); btn.style.transformOrigin = '50% 100%'; makeRoom(li, 50, btn.getBoundingClientRect().width); });
+  btn.addEventListener('mouseleave', () => { if (!fine) return; clearTimeout(leaveT); leaveT = setTimeout(() => { hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); }, 140); });
   btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
   btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
   btn.addEventListener('click', openLocked);
