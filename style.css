@@ -261,3 +261,5 @@ body.zooming{overflow:hidden}
 }
 .p-did{max-width:62ch;margin-top:14px;padding-bottom:10px;color:var(--paper);opacity:.78;line-height:1.45}
 #project.entering .p-scroll{transition:opacity .25s ease}
+.strip li{transition:transform .55s cubic-bezier(.16,1,.3,1)}
+@media (prefers-reduced-motion:reduce){.strip li{transition:none}}

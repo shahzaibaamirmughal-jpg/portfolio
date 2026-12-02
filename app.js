@@ -73,7 +73,13 @@ const strip = $('#strip'), wrap = document.querySelector('.strip-wrap');
 const hTop = $('#h-top'), hBottom = $('#h-bottom');
 const defTop = hTop.textContent, defBottom = hBottom.textContent;
 const POP = 1.75;
-function unpop(){ strip.classList.remove('popping'); strip.querySelectorAll('.pop').forEach(n => n.classList.remove('pop')); }
+function unpop(){ strip.classList.remove('popping'); strip.querySelectorAll('.pop').forEach(n => n.classList.remove('pop')); strip.querySelectorAll('li').forEach(n => n.style.transform = ''); }
+// make room for a popped tile: its neighbours slide aside by exactly the width it grows, so none is covered
+function makeRoom(li, ox, w){
+  const total = (POP - 1) * w, left = total * ox / 100, right = total - left;
+  let before = true;
+  for (const n of strip.children) { if (n === li) { before = false; continue; } n.style.transform = `translateX(${before ? -left : right}px)`; }
+}
 // three copies of the list so the strip can loop forever; the middle copy is "home".
 // each copy = the projects, then one locked "Stage ??" that opens the hidden game
 const COPIES = 3, M = N + 1;
@@ -95,7 +101,7 @@ for (let c = 0; c < COPIES; c++) {
       const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
       const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
       btn.style.transformOrigin = ox + '% 100%';
-      strip.classList.add('popping'); li.classList.add('pop');
+      strip.classList.add('popping'); li.classList.add('pop'); makeRoom(li, ox, r.width);
       firstSlide(p); thumbReady(img);
     });
     btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
