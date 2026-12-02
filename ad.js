@@ -83,7 +83,7 @@ function build(){
   const name = nameEl.textContent, A = AD[name]; if (!A) return;
   const mark = `${IMG}${A.id}-mark`;
   if (A.tpl === 'bt') return biotan(name, A, mark);
-  const reels = A.reels.map((n,i) => `<figure class="ad-reel" data-cursor="Sound on"><video src="${VID}${A.id}-reel${n}.mp4" poster="${IMG}${A.id}-reel${n}-poster" muted loop playsinline preload="metadata" aria-label="${name} reel ${i+1}"></video><span class="ad-tag">@sokcs</span><span class="ad-star" aria-hidden="true">&#9733;</span><span class="ad-sound">Sound off</span></figure>`).join('');
+  const reels = A.reels.map((n,i) => `<figure class="ad-reel" data-cursor="Sound on"><video src="${VID}${A.id}-reel${n}.mp4" poster="${IMG}${A.id}-reel${n}-poster" muted loop playsinline preload="none" data-pre="metadata" aria-label="${name} reel ${i+1}"></video><span class="ad-tag">@sokcs</span><span class="ad-star" aria-hidden="true">&#9733;</span><span class="ad-sound">Sound off</span></figure>`).join('');
   const feed = Array.from({length:A.feed}, (_,i) => `<img src="${IMG}${A.id}-feed${i+1}" alt="${name} Instagram post ${i+1}" loading="lazy" decoding="async">`).join('');
   const tick = Array(8).fill(`${A.handle}<b>&#9733;</b>Sokcs.com<b>&#9733;</b>`).join('');
   const el = document.createElement('section');
@@ -116,7 +116,7 @@ function wire(el, sel){
 }
 function biotan(name, A, mark){
   const len = ['0:13','0:11'];
-  const reels = A.reels.map((n,i) => `<figure class="bt-reel" data-cursor="Sound on"><video src="${VID}${A.id}-reel${n}.mp4" poster="${IMG}${A.id}-reel${n}-poster" muted loop playsinline preload="metadata" aria-label="${name} reel ${i+1}"></video><span class="ad-sound">Sound off</span><figcaption><i>Reel ${['one','two'][i]}</i><span>${len[i]}</span></figcaption></figure>`).join('');
+  const reels = A.reels.map((n,i) => `<figure class="bt-reel" data-cursor="Sound on"><video src="${VID}${A.id}-reel${n}.mp4" poster="${IMG}${A.id}-reel${n}-poster" muted loop playsinline preload="none" data-pre="metadata" aria-label="${name} reel ${i+1}"></video><span class="ad-sound">Sound off</span><figcaption><i>Reel ${['one','two'][i]}</i><span>${len[i]}</span></figcaption></figure>`).join('');
   const feed = Array.from({length:A.feed}, (_,i) => `<img src="${IMG}${A.id}-feed${i+1}" alt="${name} post ${i+1}" loading="lazy" decoding="async">`).join('');
   const el = document.createElement('section');
   el.className = 'p-ad bt'; el.setAttribute('aria-label', 'Reels and social');

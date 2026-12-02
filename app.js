@@ -4,6 +4,7 @@
 const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"nest":[17,1205,"c"]};
 const IMGS = {};
 for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
+IMGS.castle[0][0] = 'castle-c01-v2';   // slide 1 corrected: 20 seconds per move, not 60
 const CDN = 'https://res.cloudinary.com/exsneqjm/image/upload/';
 const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
 const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='anonymous'; i.decoding='async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -380,9 +381,9 @@ function fill(p){
   $('#p-meta').innerHTML = rows.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   $('#p-did').textContent = p.did || ''; $('#p-did').hidden = !p.did;
   const imgs = p.slides.map((s,i) =>
-    `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<2?'eager':'lazy'}">`);
+    `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<1?'eager':'lazy'}">`);
   if (p.video) { const V = p.video;
-    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
+    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="none" data-pre="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
   if (p.play) imgs.splice((p.video ? p.video.after + 1 : 1), 0, `<section class="p-play" data-cursor="" aria-label="Play Castle Rush">${playHTML()}</section>`);
   slidesEl.innerHTML = imgs.join('');
   setupPlay(p);
@@ -496,9 +497,15 @@ async function openProject(p, src){
     view.style.background = '';
   }
   await waitFor(first);
+  // the ripple is done and holds still: decode the landing slide now (doing it mid-flight dropped frames),
+  // then show the page and keep the ripple canvas over it for two more frames so the hand-over never blinks
+  if (first.decode) await Promise.race([first.decode().catch(() => {}), wait(350)]);
   first.style.visibility = '';
   view.classList.remove('entering','swap');
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   hideGL();
+  // videos wait until the page has landed, so creating them can't stall the opening animation
+  view.querySelectorAll('video[data-pre]').forEach(v => { v.preload = v.dataset.pre; v.removeAttribute('data-pre'); });
   { const li = p.li; setTimeout(() => { if (!view.classList.contains('folding')) li.classList.remove('is-hidden'); }, 450); }   // after the page has faded over it
   if (!did && !switching) view.animate([{opacity:0},{opacity:1}], {duration: reduce?1:300});
   scroller.focus({preventScroll:true});
