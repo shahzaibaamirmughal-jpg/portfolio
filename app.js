@@ -20,7 +20,8 @@ const PROJECTS = [
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/gardians-box.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/gardians-box-poster', after:11, silent:true, label:'Box in motion' } },
   { id:'woke',     name:'Woke Pixels', role:'Game identity, characters & UI', tools:'Figma, Illustrator', thumb:9, h:.94,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
-  { id:'castle',   name:'Castle Rush', role:'Game design & UI/UX', tools:'Figma, Illustrator', thumb:0, h:.70 },
+  { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/castle-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8' } },
   { id:'nest',     name:'Nest & Co',   role:'VR app branding & UX case study', year:'2023', tools:'Figma, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
 ];
 PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
@@ -83,7 +84,7 @@ for (let c = 0; c < COPIES; c++) {
     li.style.height = `calc(${p.h} * var(--strip-h) + var(--lv))`;
     if (c !== 1) li.setAttribute('aria-hidden','true');
     li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`
-      + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
+      + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}${p.play ? ' <em class="playable">&#9654; Playable</em>' : ''}</span>`;
     const btn = li.firstChild, img = li.querySelector('img');
     btn.addEventListener('mouseenter', () => {
       if (!fine) { firstSlide(p); thumbReady(img); return; }   // touch: the centred tile names itself instead
@@ -343,6 +344,31 @@ const visible = el => { if (!el) return false; const r = el.getBoundingClientRec
 const view = $('#project'), scroller = $('#p-scroll'), slidesEl = $('#p-slides');
 const xpFill = $('#xp-fill'), xpStage = $('#xp-stage');
 let cur = null, from = null;
+// "Built and shipped" block for playable projects (Castle Rush)
+function playHTML(){
+  return `<div class="pp-phone"><img src="/castle-rush/preview.jpg" alt="Castle Rush gameplay" loading="lazy"><button type="button" class="pp-start px">&#9654; Play here</button></div>
+  <div class="pp-text">
+    <p class="px pp-tag">Playable - Designed and built from scratch</p>
+    <h2>I designed it, then I built it.</h2>
+    <p class="pp-lede">Castle Rush began as my game design and UI/UX project. I took it the whole way from Figma to a finished game: rules and balancing, every screen, animation and sound, then shipped it as an Android app.</p>
+    <dl class="pp-rows">
+      <div><dt>Design</dt><dd>Dice-to-card rules, 5-try rounds, shields, charged attacks, 6 rival kingdoms</dd></div>
+      <div><dt>UI/UX</dt><dd>Every screen designed in Figma, then animated: loading, results, level-ups</dd></div>
+      <div><dt>Build</dt><dd>HTML5 canvas and JavaScript, built with Claude (AI) for the code</dd></div>
+      <div><dt>Shipped</dt><dd>Web game and Android app (APK v1.1), saves progress on device</dd></div>
+    </dl>
+    <div class="pp-btns"><a class="pp-btn solid" href="/castle-rush/" target="_blank" rel="noopener">&#9654; Play full screen</a><a class="pp-btn" href="/castle-rush/CastleRush.apk" download>Download for Android <small>APK, 2.7 MB</small></a></div>
+  </div>`;
+}
+function setupPlay(p){
+  const box = slidesEl.querySelector('.p-play'); if (!box) return;
+  box.querySelector('.pp-start').addEventListener('click', e => {
+    e.stopPropagation();
+    if (matchMedia('(max-width:760px)').matches) { location.href = '/castle-rush/'; return; }
+    const ph = box.querySelector('.pp-phone'); ph.classList.add('live');
+    ph.innerHTML = '<iframe src="/castle-rush/game.html" title="Castle Rush game" allow="autoplay"></iframe>';
+  });
+}
 
 function sideHTML(p, dir){
   return `<img src="${p.thumbSrc}" crossorigin="anonymous" alt=""><span><em>${dir}</em>${p.name}</span>`;
@@ -355,7 +381,9 @@ function fill(p){
     `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<2?'eager':'lazy'}">`);
   if (p.video) { const V = p.video;
     imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
+  if (p.play) imgs.splice((p.video ? p.video.after + 1 : 1), 0, `<section class="p-play" data-cursor="" aria-label="Play Castle Rush">${playHTML()}</section>`);
   slidesEl.innerHTML = imgs.join('');
+  setupPlay(p);
   setupVideo();
   const nx = nextOf(p), pv = prevOf(p);
   const prevEl = $('#side-prev'), nextEl = $('#side-next'), endEl = $('#p-end');
@@ -423,6 +451,7 @@ zImg.addEventListener('click', e => {   // double-tap toggles fit / zoom, keepin
 addEventListener('keydown', e => { if (e.key === 'Escape' && !zoom.hidden) { e.stopImmediatePropagation(); closeZoom(); } }, true);
 addEventListener('hashchange', () => { if (!zoom.hidden) closeZoom(); });
 slidesEl.addEventListener('click', e => {
+  if (e.target.closest('.p-play')) return;
   if (!fine && e.target.tagName === 'IMG') { openZoom(e.target, e); return; }
   location.hash = '#/';
 });
