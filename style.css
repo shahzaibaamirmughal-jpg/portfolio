@@ -62,10 +62,25 @@ body.about-open #home{visibility:hidden}
 .heading{position:absolute;left:var(--pad);top:44vh;transform:translateY(-50%);font-size:var(--fs-l);line-height:1.12;letter-spacing:-.01em}
 #h-top{font-weight:400}
 #h-bottom{font-weight:600}
-.strip-wrap{position:absolute;left:0;right:0;bottom:var(--pad);height:calc(var(--strip-h)*1.85);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip-wrap{position:absolute;left:0;right:0;bottom:var(--pad);height:calc(var(--strip-h)*1.85 + var(--lv));overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip-wrap::-webkit-scrollbar{display:none}
 .strip{display:flex;align-items:flex-end;gap:14px;height:100%;padding:0 var(--pad);width:max-content}
 .strip li{flex:none;position:relative;z-index:1}
+/* level select: a pixel stage label under every tile */
+:root{--lv:26px}
+.strip li>button{height:calc(100% - var(--lv))}
+.strip .lv{display:block;height:var(--lv);padding-top:9px;font-size:11px;line-height:1;letter-spacing:.04em;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;transition:opacity .3s}
+.strip .lv i{font-style:normal;color:var(--dim);margin-right:4px}
+.strip .lv b{font-weight:400;color:#f9a21b}
+.strip.popping li:not(.pop) .lv,.strip li.pop .lv{opacity:0}
+.strip li.locked button{width:100%;display:grid;place-items:center;background:repeating-linear-gradient(-45deg,transparent 0 9px,rgba(236,231,220,.05) 9px 18px),var(--ink);box-shadow:inset 0 0 0 2px var(--faint)}
+.strip li.locked .lock{width:34%;max-width:72px;animation:lockB 1.1s steps(1) infinite}
+.strip li.locked .lock svg{display:block;width:100%;height:auto;fill:var(--dim)}
+.strip li.locked button:hover .lock svg{fill:#7cff6b}
+@keyframes lockB{50%{opacity:.35}}
+/* blinking prompt under the heading */
+.press{margin-top:18px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.press span{display:inline-block;margin-right:8px;color:#7cff6b;animation:lockB 1s steps(1) infinite}
 .strip li.pop{z-index:2}
 .strip button{display:block;border:0;padding:0;background:none;cursor:pointer;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .35s ease}
 .strip img{height:100%;width:auto;object-fit:cover}
@@ -174,6 +189,7 @@ body.eight-bit{font-family:"Silkscreen",monospace}
   #about{padding-top:170px;-webkit-mask-image:linear-gradient(transparent 0,transparent 120px,#000 165px);mask-image:linear-gradient(transparent 0,transparent 120px,#000 165px)}
 }
 @media (prefers-reduced-motion:reduce){
+  .press span,.strip li.locked .lock{animation:none}
   *{transition-duration:.01ms!important}
   .face .brows,.face .stache,.face .glint::before{animation:none}
 }

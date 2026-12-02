@@ -9,7 +9,7 @@ const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
 const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='anonymous'; i.decoding='async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 const PROJECTS = [
-  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:.70 },
+  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true },
   { id:'biotan',   name:'Biotan',      role:'Art direction, in-house at Mahmood Group', year:'2026', thumb:0, h:.94 },
   { id:'hawwal',   name:'Hawwal',      role:'Visual identity', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
@@ -70,30 +70,51 @@ const hTop = $('#h-top'), hBottom = $('#h-bottom');
 const defTop = hTop.textContent, defBottom = hBottom.textContent;
 const POP = 1.75;
 function unpop(){ strip.classList.remove('popping'); strip.querySelectorAll('.pop').forEach(n => n.classList.remove('pop')); }
-// three copies of the list so the strip can loop forever; the middle copy is "home"
-const COPIES = 3;
-for (let c = 0; c < COPIES; c++) PROJECTS.forEach((p,i) => {
-  const li = document.createElement('li');
-  li.style.height = (p.h*100/1.85).toFixed(1)+'%';
-  if (c !== 1) li.setAttribute('aria-hidden','true');
-  li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}" style="height:100%"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`;
-  const btn = li.firstChild, img = li.querySelector('img');
-  btn.addEventListener('mouseenter', () => {
-    if (!fine) { loadImg(p.slides[0].src); return; }   // touch: the centred tile names itself instead
-    hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
-    const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
-    const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
-    btn.style.transformOrigin = ox + '% 100%';
-    strip.classList.add('popping'); li.classList.add('pop');
-    loadImg(p.slides[0].src);
+// three copies of the list so the strip can loop forever; the middle copy is "home".
+// each copy = the projects, then one locked "Stage ??" that opens the hidden game
+const COPIES = 3, M = N + 1;
+const LOCK = { top:'Hidden work, unlock it by playing', bottom:'Stage ?? (locked)' };
+const QSVG = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' + ['..XXXX..','.XX..XX.','.XX..XX.','....XX..','...XX...','...XX...','........','...XX...']
+  .flatMap((r,y) => [...r].map((ch,x) => ch === 'X' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '')).join('') + '</svg>';
+const openLocked = () => { const q = document.getElementById('qm'); if (q) q.click(); };
+for (let c = 0; c < COPIES; c++) {
+  PROJECTS.forEach((p,i) => {
+    const li = document.createElement('li');
+    li.style.height = `calc(${p.h} * var(--strip-h) + var(--lv))`;
+    if (c !== 1) li.setAttribute('aria-hidden','true');
+    li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`
+      + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
+    const btn = li.firstChild, img = li.querySelector('img');
+    btn.addEventListener('mouseenter', () => {
+      if (!fine) { loadImg(p.slides[0].src); return; }   // touch: the centred tile names itself instead
+      hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
+      const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
+      const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
+      btn.style.transformOrigin = ox + '% 100%';
+      strip.classList.add('popping'); li.classList.add('pop');
+      loadImg(p.slides[0].src);
+    });
+    btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
+    btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
+    btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
+    btn.addEventListener('click', () => { p.li = li; p.thumbImg = img; from = img; location.hash = '#/' + p.id; });
+    if (c === 1) { p.li = li; p.thumbImg = img; }
+    strip.appendChild(li);
   });
+  const li = document.createElement('li');
+  li.className = 'locked';
+  li.style.height = `calc(.66 * var(--strip-h) + var(--lv))`;
+  li.style.width = `calc(.66 * var(--strip-h) * 4 / 3)`;
+  if (c !== 1) li.setAttribute('aria-hidden','true');
+  li.innerHTML = `<button type="button" data-cursor="Locked" aria-label="Locked stage: play the hidden game"${c!==1?' tabindex="-1"':''}><span class="lock">${QSVG}</span></button><span class="lv px" aria-hidden="true"><i>Stage ??</i> Locked</span>`;
+  const btn = li.firstChild;
+  btn.addEventListener('mouseenter', () => { if (!fine) return; hTop.textContent = LOCK.top; hBottom.textContent = LOCK.bottom; strip.classList.add('popping'); li.classList.add('pop'); btn.style.transformOrigin = '50% 100%'; });
   btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
   btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
   btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
-  btn.addEventListener('click', () => { p.li = li; p.thumbImg = img; from = img; location.hash = '#/' + p.id; });
-  if (c === 1) { p.li = li; p.thumbImg = img; }
+  btn.addEventListener('click', openLocked);
   strip.appendChild(li);
-});
+}
 /* ---------- loader: face builds up in pixels while the HP bar fills ---------- */
 (function intro(){
   const el = $('#intro'), face = $('#intro-face'), nameEl = $('#intro-name'), fill = $('#hp-fill'), num = $('#hp-num');
@@ -145,7 +166,7 @@ for (let c = 0; c < COPIES; c++) PROJECTS.forEach((p,i) => {
 
 /* endless strip: when the view leaves the middle copy, jump by one copy width (invisible) */
 let target = 0, raf = 0, sx = 0, setW = 0;
-const measure = () => { const items = strip.children; setW = items[N].offsetLeft - items[0].offsetLeft; };
+const measure = () => { const items = strip.children; setW = items[M].offsetLeft - items[0].offsetLeft; };
 const loopFix = () => {
   if (!setW) return;
   if (sx < setW * .5) { sx += setW; target += setW; }
@@ -169,8 +190,9 @@ if (!fine) {
       if (d < bd) { bd = d; best = k; }
     }
     if (best < 0) return;
-    const i = best % N;
+    const i = best % M;
     if (i === last) return; last = i;
+    if (i === N) { hTop.textContent = LOCK.top; hBottom.textContent = LOCK.bottom; return; }
     const p = PROJECTS[i];
     hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
   };
@@ -377,7 +399,7 @@ async function closeProject(){
     if (d < bestD) { bestD = d; best = img; }
   }
   // fold back into whichever copy of the tile is nearest the middle of the screen
-  let bd = 1e9; for (let c = 0; c < COPIES; c++) { const li = strip.children[c*N + p.i], r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width/2 - innerWidth/2); if (d < bd) { bd = d; p.li = li; p.thumbImg = li.querySelector('img'); } }
+  let bd = 1e9; for (let c = 0; c < COPIES; c++) { const li = strip.children[c*M + p.i], r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width/2 - innerWidth/2); if (d < bd) { bd = d; p.li = li; p.thumbImg = li.querySelector('img'); } }
   const canRipple = glReady && best && best.complete && best.naturalWidth && p.thumbImg.complete;
   if (canRipple) {
     const r = p.li.getBoundingClientRect();
