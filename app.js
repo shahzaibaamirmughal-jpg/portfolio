@@ -83,8 +83,8 @@ for (let c = 0; c < COPIES; c++) {
     const li = document.createElement('li');
     li.style.height = `calc(${p.h} * var(--strip-h) + var(--lv))`;
     if (c !== 1) li.setAttribute('aria-hidden','true');
-    li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async"></button>`
-      + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}${p.play ? ' <em class="playable">&#9654; Playable</em>' : ''}</span>`;
+    li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async">${p.play ? '<span class="play-badge px">Playable</span>' : ''}</button>`
+      + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
     const btn = li.firstChild, img = li.querySelector('img');
     btn.addEventListener('mouseenter', () => {
       if (!fine) { firstSlide(p); thumbReady(img); return; }   // touch: the centred tile names itself instead
