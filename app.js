@@ -86,17 +86,18 @@ for (let c = 0; c < COPIES; c++) {
       + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
     const btn = li.firstChild, img = li.querySelector('img');
     btn.addEventListener('mouseenter', () => {
-      if (!fine) { firstSlide(p); return; }   // touch: the centred tile names itself instead
+      if (!fine) { firstSlide(p); thumbReady(img); return; }   // touch: the centred tile names itself instead
       hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
       const r = btn.getBoundingClientRect(), grow = (POP - 1) * r.width / 2;
       const ox = r.left - grow < 16 ? 0 : (r.right + grow > innerWidth - 16 ? 100 : 50);
       btn.style.transformOrigin = ox + '% 100%';
       strip.classList.add('popping'); li.classList.add('pop');
-      firstSlide(p);
+      firstSlide(p); thumbReady(img);
     });
     btn.addEventListener('mouseleave', () => { if (!fine) return; hTop.textContent = defTop; hBottom.textContent = defBottom; unpop(); });
     btn.addEventListener('focus', () => btn.dispatchEvent(new Event('mouseenter')));
     btn.addEventListener('blur', () => btn.dispatchEvent(new Event('mouseleave')));
+    btn.addEventListener('pointerdown', () => { firstSlide(p); thumbReady(img); });
     btn.addEventListener('click', () => { p.li = li; p.thumbImg = img; from = img; location.hash = '#/' + p.id; });
     if (c === 1) { p.li = li; p.thumbImg = img; }
     strip.appendChild(li);
@@ -194,6 +195,7 @@ if (!fine) {
     if (i === last) return; last = i;
     if (i === N) { hTop.textContent = LOCK.top; hBottom.textContent = LOCK.bottom; return; }
     const p = PROJECTS[i];
+    firstSlide(p);
     hTop.textContent = p.role; hBottom.textContent = p.name + (p.year ? ` (${p.year})` : '');
   };
   // the heading keeps the name until the visitor starts swiping
@@ -218,7 +220,7 @@ $('#home').addEventListener('wheel', e => { if (!wrap.contains(e.target)) wrap.d
 
 /* ---------- WebGL ripple (blends texture a -> b while moving rect from -> to) ---------- */
 const canvas = $('#gl');
-const gl = reduce ? null : canvas.getContext('webgl', {premultipliedAlpha:false, alpha:true});
+const gl = reduce ? null : canvas.getContext('webgl', {premultipliedAlpha:true, alpha:true, antialias:false, powerPreference:'high-performance'});
 let glReady = false, idxCount, uni = {}, tex;
 function initGL(){
   const vs = `
@@ -247,7 +249,7 @@ function initGL(){
     void main(){
       vec4 c = mix(texture2D(uTex, vUv), texture2D(uTex2, vUv), smoothstep(.2, .8, vP));
       c.rgb *= 1. + vShade*.18;
-      gl_FragColor = c;
+      gl_FragColor = vec4(c.rgb * c.a, c.a);   // premultiplied: the cheap path for the page compositor
     }`;
   const sh = (t,s) => { const o = gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
   const prog = gl.createProgram();
@@ -286,6 +288,12 @@ async function prep(img){
   }
   return img;
 }
+const thumbCache = new WeakMap();   // homepage thumbnails, prepared on hover / touch so a click starts the ripple at once
+function thumbReady(img){
+  if (!img) return Promise.resolve(null);
+  if (!thumbCache.has(img)) thumbCache.set(img, prep(img));
+  return thumbCache.get(img);
+}
 const slideCache = new Map();   // first slide of each project, decoded once (on hover) and reused
 function firstSlide(p){
   if (slideCache.has(p.id)) { const v = slideCache.get(p.id); slideCache.delete(p.id); slideCache.set(p.id, v); return v; }
@@ -298,7 +306,7 @@ function rectOf(el){ const r = el.getBoundingClientRect(); return [r.left, r.top
 function ripple(a, b, from, to, dur, reverse){
   return new Promise(res => {
     if (!glReady || gl.isContextLost() || document.hidden || !a || !b) return res(false);
-    const dpr = Math.min(devicePixelRatio||1, 2), cw = Math.round(innerWidth*dpr), ch = Math.round(innerHeight*dpr);
+    const dpr = Math.min(devicePixelRatio||1, 1.5), cw = Math.round(innerWidth*dpr), ch = Math.round(innerHeight*dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }   // resizing reallocates the buffer: only when needed
     gl.viewport(0,0,cw,ch);
     try {
@@ -398,7 +406,7 @@ async function openProject(p, src){
   // prepare both pictures while the old project fades out, instead of one after the other
   const slideP = firstSlide(p);
   if (switching) view.classList.add('swap');
-  const [fromCopy] = await Promise.all([fromImg ? prep(fromImg) : null, switching ? wait(reduce ? 0 : 200) : null]);
+  const [fromCopy] = await Promise.all([fromImg ? (thumbCache.has(fromImg) ? thumbCache.get(fromImg) : prep(fromImg)) : null, switching ? wait(reduce ? 0 : 200) : null]);
   cur = p; fill(p);
   view.hidden = false; view.classList.add('entering');
   scroller.scrollTop = 0; xp();   // a hidden view keeps its old scroll position, so reset once it is shown
@@ -408,7 +416,10 @@ async function openProject(p, src){
   if (fromCopy) {
     const sImg = await slideP;
     if (!switching) { view.style.background = 'transparent'; p.li.classList.add('is-hidden'); unpop(); }
-    did = await ripple(fromCopy, sImg, fromRect, rectOf(first), 1100);
+    const toRect = rectOf(first);
+    if (!switching) view.style.visibility = 'hidden';   // only the ripple and the homepage get composited
+    did = await ripple(fromCopy, sImg, fromRect, toRect, 1100);
+    view.style.visibility = '';
     view.style.background = '';
   }
   await waitFor(first);
@@ -437,11 +448,14 @@ async function closeProject(){
   if (canRipple) {
     const r = p.li.getBoundingClientRect();
     if (r.right > innerWidth || r.left < 0) { sx += r.left - innerWidth/2 + r.width/2; loopFix(); }
-    const [tA, tB] = await Promise.all([prep(p.thumbImg), prep(best)]);
+    const [tA, tB] = await Promise.all([thumbReady(p.thumbImg), prep(best)]);
     const fromR = rectOf(best);
     view.style.background = 'transparent'; view.classList.add('entering','folding'); best.style.visibility = 'hidden';
     p.li.classList.add('is-hidden');
-    await ripple(tA, tB, rectOf(p.thumbImg), fromR, 900, true);
+    const thumbR = rectOf(p.thumbImg);
+    view.style.visibility = 'hidden';
+    await ripple(tA, tB, thumbR, fromR, 900, true);
+    view.style.visibility = '';
     p.li.classList.remove('is-hidden'); hideGL();
   } else {
     view.animate([{opacity:1},{opacity:0}], {duration: reduce?1:250, fill:'forwards'});
