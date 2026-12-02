@@ -507,13 +507,17 @@ async function openProject(p, src){
 async function closeProject(){
   const p = cur;
   // fold the image nearest the middle of the screen back into its thumbnail
+  // only real images can fold (not the reel, the play block or the "Next" card at the end)
   let best = null, bestD = 1e9;
-  for (const img of slidesEl.children) {
+  const imgsAll = [...slidesEl.querySelectorAll(':scope > img')], loaded = imgsAll.filter(i => i.complete && i.naturalWidth);
+  for (const img of (loaded.length ? loaded : imgsAll)) {
     const r = img.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) continue;
     const d = Math.abs(r.top + r.height/2 - innerHeight/2);
     if (d < bestD) { bestD = d; best = img; }
   }
+  // at the end of a project no image is on screen: bring the nearest one into view so it can still fold home
+  if (best) { const r = best.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) { scroller.scrollTop += r.top + r.height/2 - innerHeight/2; } }
+  if (best && !(best.complete && best.naturalWidth)) await waitFor(best);
   // fold back into whichever copy of the tile is nearest the middle of the screen
   let bd = 1e9; for (let c = 0; c < COPIES; c++) { const li = strip.children[c*M + p.i], r = li.getBoundingClientRect(), d = Math.abs(r.left + r.width/2 - innerWidth/2); if (d < bd) { bd = d; p.li = li; p.thumbImg = li.querySelector('img'); } }
   const canRipple = glReady && best && best.complete && best.naturalWidth && p.thumbImg.complete;
