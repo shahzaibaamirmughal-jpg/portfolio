@@ -21,7 +21,7 @@ const PROJECTS = [
   { id:'woke',     name:'Woke Pixels', role:'Game identity, characters & UI', tools:'Figma, Illustrator', thumb:9, h:.94,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
   { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
-    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/castle-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8' } },
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8' } },
   { id:'nest',     name:'Nest & Co',   role:'VR app branding & UX case study', year:'2023', tools:'Figma, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
 ];
 PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
