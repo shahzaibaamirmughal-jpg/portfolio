@@ -9,7 +9,8 @@ const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
 const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='anonymous'; i.decoding='async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 const PROJECTS = [
-  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true },
+  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/sokcs-brand-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/sokcs-brand-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#0a0a0a' } },
   { id:'biotan',   name:'Biotan',      role:'Art direction, in-house at Mahmood Group', year:'2026', thumb:0, h:.94 },
   { id:'hawwal',   name:'Hawwal',      role:'Visual identity', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
@@ -21,7 +22,7 @@ const PROJECTS = [
   { id:'woke',     name:'Woke Pixels', role:'Game identity, characters & UI', tools:'Figma, Illustrator', thumb:9, h:.94,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
   { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
-    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8' } },
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8', blend:true } },
   { id:'nest',     name:'Nest & Co',   role:'VR app branding & UX case study', year:'2023', tools:'Figma, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
 ];
 PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
@@ -380,7 +381,7 @@ function fill(p){
   const imgs = p.slides.map((s,i) =>
     `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<2?'eager':'lazy'}">`);
   if (p.video) { const V = p.video;
-    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
+    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
   if (p.play) imgs.splice((p.video ? p.video.after + 1 : 1), 0, `<section class="p-play" data-cursor="" aria-label="Play Castle Rush">${playHTML()}</section>`);
   slidesEl.innerHTML = imgs.join('');
   setupPlay(p);
