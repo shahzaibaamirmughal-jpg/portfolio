@@ -9,19 +9,19 @@ const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
 const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='anonymous'; i.decoding='async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 const PROJECTS = [
-  { id:'sokcs',    name:'Sokcs',       role:'Brand identity, solo art direction', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true,
+  { id:'sokcs',    name:'Sokcs',       role:'Brand identity & art direction, solo', did:'I built the Sokcs identity on my own and set its art direction for socks for everyone, from formal to funky: logo, colour palette, packaging and marketing cards.', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/sokcs-brand-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/sokcs-brand-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#0a0a0a' } },
-  { id:'biotan',   name:'Biotan',      role:'Art direction, in-house at Mahmood Group', year:'2026', thumb:0, h:.94 },
-  { id:'hawwal',   name:'Hawwal',      role:'Visual identity', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
+  { id:'biotan',   name:'Biotan',      role:'Art director, in-house at Mahmood Group', did:'I set the tone and mood of the brand, mainly for social media reels, static posts and web graphics.', year:'2026', thumb:0, h:.94 },
+  { id:'hawwal',   name:'Hawwal',      role:'Brand identity', did:'I designed the identity and set its mood: how the brand should be portrayed.', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
-  { id:'keeso',    name:'Keeso',       role:'Brand identity & packaging', year:'2026', tools:'Figma, Illustrator', thumb:8, h:.74,
+  { id:'keeso',    name:'Keeso',       role:'Design lead', did:'I led the design and created the brand identity, website, Instagram page, packaging and bottle design.', year:'2026', tools:'Figma, Illustrator', thumb:8, h:.74,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/keeso-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/keeso-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#2e1a11' } },
-  { id:'obo',      name:'OBO',         role:'Brand identity & guidelines', tools:'Illustrator, Photoshop', thumb:8, h:.88 },
-  { id:'gardians', name:'Gardians',    role:'Board game identity', tools:'Illustrator, Photoshop', thumb:8, h:.66,
+  { id:'obo',      name:'OBO',         role:'Brand identity', did:'I designed the identity and set its mood: how the brand should be portrayed.', tools:'Illustrator, Photoshop', thumb:8, h:.88 },
+  { id:'gardians', name:'Gardians',    role:'Brand identity designer, board game', did:'I designed the identity, the cards and the packaging, and set the rules of the game.', tools:'Illustrator, Photoshop', thumb:8, h:.66,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/gardians-box.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/gardians-box-poster', after:11, silent:true, label:'Box in motion' } },
-  { id:'woke',     name:'Woke Pixels', role:'Game identity, characters & UI', tools:'Figma, Illustrator', thumb:9, h:.94,
+  { id:'woke',     name:'Woke Pixels', role:'Thesis project, solo designer', did:'My thesis project. I created all of it as a solo designer: identity, characters and UI.', tools:'Figma, Illustrator', thumb:9, h:.94,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
-  { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
+  { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', did:'I designed the game and every screen in Figma, then built it and shipped it as a web game and an Android app.', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8', blend:true } },
   { id:'nest',     name:'Nest & Co',   role:'VR app branding & UX case study', year:'2023', tools:'Figma, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
 ];
@@ -378,6 +378,7 @@ function fill(p){
   $('#p-name').textContent = p.name;
   const rows = [['Year',p.year],['Role',p.role],['Tools',p.tools]].filter(r => r[1]);
   $('#p-meta').innerHTML = rows.map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  $('#p-did').textContent = p.did || ''; $('#p-did').hidden = !p.did;
   const imgs = p.slides.map((s,i) =>
     `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<2?'eager':'lazy'}">`);
   if (p.video) { const V = p.video;
