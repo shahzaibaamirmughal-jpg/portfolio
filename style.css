@@ -263,3 +263,14 @@ body.zooming{overflow:hidden}
 #project.entering .p-scroll{transition:opacity .25s ease}
 .strip li{transition:transform .55s cubic-bezier(.16,1,.3,1)}
 @media (prefers-reduced-motion:reduce){.strip li{transition:none}}
+.p-idea{max-width:62ch;margin-top:16px;line-height:1.45;color:var(--paper)}
+.p-idea .px{display:block;color:var(--dim);margin-bottom:6px}
+.p-idea + .p-did{margin-top:10px}
+.how{margin-bottom:clamp(40px,7vh,72px)}
+.how-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--pad);margin:0 0 32px;padding:0}
+.how-steps li{border-top:1px solid var(--faint);padding-top:12px}
+.how-steps .px{color:var(--dim)}
+.how-steps h3{font-size:var(--fs-s);font-weight:500;margin:8px 0 6px}
+.how-steps p{color:var(--paper);opacity:.78;line-height:1.45}
+.how-best{max-width:62ch;line-height:1.45}
+@media (max-width:760px){.how-steps{grid-template-columns:1fr;gap:18px}}
