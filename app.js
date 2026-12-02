@@ -370,7 +370,7 @@ function playHTML(){
       <div><dt>Design</dt><dd>Dice-to-card rules, 5-try rounds, shields, charged attacks, 6 rival kingdoms</dd></div>
       <div><dt>UI/UX</dt><dd>Every screen designed in Figma, then animated: loading, results, level-ups</dd></div>
       <div><dt>Build</dt><dd>HTML5 canvas and JavaScript, built with Claude (AI) for the code</dd></div>
-      <div><dt>Shipped</dt><dd>Web game and Android app (APK v1.2), saves progress on device</dd></div>
+      <div><dt>Shipped</dt><dd>Web game and Android app (APK v1.4), saves progress on device</dd></div>
     </dl>
     <div class="pp-btns"><a class="pp-btn solid" href="/castle-rush/" target="_blank" rel="noopener">&#9654; Play full screen</a><a class="pp-btn" href="/castle-rush/CastleRush.apk" download>Download for Android <small>APK, 2.7 MB</small></a></div>
   </div>`;
