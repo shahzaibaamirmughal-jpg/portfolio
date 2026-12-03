@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wizard's Anarchy · Shahzaib Aamir</title>
+<meta name="description" content="Wizard's Anarchy: Shahzaib Aamir's character design portfolio as a short story game. Meet the wizard, pick a hero and watch each character go from sketch to final.">
+<meta property="og:title" content="Wizard's Anarchy: play it">
+<meta property="og:description" content="A character design portfolio you play: a cursed village, a wizard and four heroes from sketch to final.">
+<meta property="og:image" content="https://shahzaibmughal.vercel.app/wizards-anarchy/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://shahzaibmughal.vercel.app/wizards-anarchy/">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:G;font-weight:600;src:url(fonts/grandstander-latin-600-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:G;font-weight:800;src:url(fonts/grandstander-latin-800-normal.woff2) format('woff2');font-display:block}
+@font-face{font-family:H;font-weight:600;src:url(fonts/dancing-script-latin-600-normal.woff2) format('woff2');font-display:block}
+:root{--pink:#e8559a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0e0818;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{font-family:G,system-ui,sans-serif;font-weight:600;color:#fff;-webkit-tap-highlight-color:transparent;user-select:none}
+#stage{position:absolute;left:50%;top:50%;width:1440px;height:1024px;transform-origin:50% 50%;overflow:hidden;background:#150c22}
+.scene{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.scene.on{visibility:visible;pointer-events:auto}
+.L{position:absolute;left:0;top:0;width:1440px;height:1024px;pointer-events:none;will-change:transform,opacity}
+.L.p{width:auto;height:auto}
+img.L{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+/* buttons, recoloured on hover like the Figma variants */
+.txt{position:absolute;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);transition:color .18s,transform .18s;white-space:nowrap;line-height:1}
+.txt:hover,.txt:focus-visible{color:var(--pink);outline:none}
+.txt:active{transform:translateY(2px)}
+.pill{position:absolute;background:#26244a;border-radius:12px;font-size:36px;padding:10px 22px 12px;line-height:1;transition:background .2s,transform .2s;color:#fff}
+.pill:hover,.pill:focus-visible{background:#5b2c70;outline:none}
+.knock{position:absolute;background:rgba(36,30,62,.82);border-radius:14px;font-size:40px;padding:6px 22px 10px;line-height:1;color:#fff;transition:color .18s}
+.knock:hover,.knock:focus-visible{color:var(--pink);outline:none}
+.arrow{position:absolute;display:flex;align-items:center;color:#fff;transition:color .18s,transform .25s;line-height:1;white-space:nowrap}
+.arrow svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.arrow svg path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:miter}
+.arrow span{position:relative;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.arrow:hover,.arrow:focus-visible{color:var(--pink);transform:translateX(-6px);outline:none}
+.prop{position:absolute;cursor:pointer;background:none;border:0;padding:0}
+.prop img{position:absolute;display:block;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.prop .h{opacity:0}
+.prop:hover .h,.prop:focus-visible .h{opacity:1}
+.prop:hover .n,.prop:focus-visible .n{opacity:0}
+.prop:focus-visible{outline:none}
+.prop:hover .n.keep{opacity:1}
+/* fireflies */
+.ff{position:absolute;width:10px;height:10px;border-radius:50%;background:#fff6b0;box-shadow:0 0 12px 5px rgba(255,236,140,.75);pointer-events:none;animation:ff 6s ease-in-out infinite}
+@keyframes ff{0%,100%{transform:translate(0,0);opacity:.25}25%{opacity:1}50%{transform:translate(18px,-26px);opacity:.55}75%{opacity:1;transform:translate(-12px,-12px)}}
+.lamp{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,110,.55),rgba(255,180,80,.18) 40%,transparent 68%);pointer-events:none;animation:lamp 2.6s ease-in-out infinite alternate;mix-blend-mode:screen}
+@keyframes lamp{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
+.lit{position:absolute;left:265px;top:0;width:1064px;height:1025px;pointer-events:none;opacity:0;transition:opacity .35s}
+.lit img{position:absolute;inset:0;width:100%;height:100%}
+.lit img+img{animation:flick 1.2s steps(1) infinite}.lit img:nth-child(3){animation-delay:-.6s}
+@keyframes flick{0%{opacity:0}50%{opacity:1}}
+#hub.lit-on .lit{opacity:1}#hub.lit-on{cursor:pointer}
+.win{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,230,120,.5),transparent 65%);pointer-events:none;mix-blend-mode:screen;animation:lamp 3.4s ease-in-out infinite alternate}
+/* dialogue */
+.box{position:absolute;left:0;top:0;width:1440px;height:1024px;pointer-events:none}
+.box polygon{fill:rgba(16,8,30,.18);stroke:#fff;stroke-width:3}
+.say{position:absolute;left:298px;width:870px;height:186px;display:flex;flex-direction:column;justify-content:center;font-size:31px;line-height:1.38;text-shadow:0 2px 8px rgba(0,0,0,.45);pointer-events:auto}
+.say .c{opacity:0}.say .c.v{opacity:1;transition:opacity .1s}
+.book{position:absolute;font-family:H;font-weight:600;color:#1d1410;font-size:29px;line-height:43px}
+.book h2{font-family:G;font-weight:800;font-size:56px;line-height:1;color:#111;margin-bottom:58px;text-align:center}
+.lbl{position:absolute;line-height:1}
+.panelT{position:absolute;font-size:24px;line-height:1.5;color:#f6f0ff;overflow:auto;padding-right:14px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent}
+.panelT p+p{margin-top:16px}
+.form label{position:absolute;font-size:28px}
+.form textarea,.form input{position:absolute;background:rgba(255,255,255,.28);border:0;border-radius:24px;color:#fff;font:600 24px G,sans-serif;padding:20px 24px;outline:none;resize:none;transition:box-shadow .2s,background .2s}
+.form textarea::placeholder,.form input::placeholder{color:rgba(255,255,255,.6)}
+.form textarea:focus,.form input:focus{box-shadow:0 0 0 3px rgba(232,85,154,.75);background:rgba(255,255,255,.34)}
+.send{position:absolute;background:rgba(255,255,255,.28);border-radius:20px;font-size:30px;transition:background .2s,color .2s}
+.send:hover,.send:focus-visible{background:var(--pink);outline:none}
+.ico{position:absolute;width:48px;height:48px;color:#fff;transition:color .2s,transform .2s;display:block}
+.ico:hover{color:#ff8fc5;transform:scale(1.12)}
+.card{position:absolute;left:1100px;width:340px;background-repeat:no-repeat;background-size:1440px 1024px;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),filter .25s,box-shadow .25s;border-radius:18px 0 0 18px}
+.card:hover,.card:focus-visible,.card.sel{transform:translateX(-26px);filter:brightness(1.18);box-shadow:-14px 10px 30px rgba(0,0,0,.45);outline:none}
+.scene .lbl,.scene .txt,.scene .card,.scene .arrow,.scene .say,.scene .prop{z-index:3}
+.vid{position:absolute;object-fit:cover;background:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.hint{position:absolute;left:50%;top:968px;transform:translateX(-50%);font-size:20px;color:rgba(255,255,255,.75)}
+.toast{position:absolute;left:50%;bottom:46px;transform:translate(-50%,30px);background:rgba(20,10,32,.88);border:2px solid rgba(255,255,255,.7);border-radius:18px;padding:16px 28px;font-size:24px;opacity:0;transition:.35s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#home{position:fixed;top:12px;left:14px;z-index:15;color:#cbb8ea;font-size:15px;text-decoration:none;background:rgba(14,8,24,.6);padding:7px 12px;border-radius:10px}
+#home:hover{color:#fff}body.embed #home{display:none}
+#rot{position:fixed;left:0;right:0;bottom:0;padding:12px;text-align:center;font-size:14px;color:#cbb8ea;display:none}
+@media (orientation:portrait) and (max-width:760px){#rot{display:block}}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#150c22;color:#cbb8ea;font-size:18px;z-index:20;transition:opacity .5s}
+#load i{display:block;width:220px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}#load b{display:block;height:100%;width:0;background:var(--pink);transition:width .2s}
+#load.off{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ff,.lamp,.win{animation:none}}
+</style>
+</head>
+<body>
+<div id="load"><span>Opening the wizard's door…</span><i><b id="bar"></b></i></div>
+<div id="stage">
+
+<!-- TITLE: two parallax layers, logo, fireflies -->
+<section class="scene" id="title">
+  <img class="L sky" src="img/t_sky.webp" alt="">
+  <div class="L fx"></div>
+  <img class="L fg" src="img/t_fg.webp" alt="">
+  <img class="L p logo" src="img/logo.webp" style="left:201px;top:478px;width:1051px" alt="Wizard's Anarchy">
+  <img class="L p sub" src="img/sub.webp" style="left:424px;top:643px;width:553px" alt="The Journey Of The One">
+  <button class="pill ui" style="left:596px;top:818px" data-go="house">Press Start</button>
+</section>
+
+<!-- HOUSE -->
+<section class="scene" id="house">
+  <img class="L sky" src="img/h_sky.webp" alt="">
+  <img class="L fg" src="img/h_fg.webp" alt="">
+  <img class="L house" src="img/h_house.webp" alt="">
+  <div class="L fx"></div>
+  <button class="knock ui" style="left:546px;top:818px" data-go="house2">Knock the Door</button>
+  <button class="txt ui" style="left:680px;top:900px;font-size:26px" data-go="title">Back</button>
+</section>
+
+<!-- HOUSE: closer -->
+<section class="scene" id="house2">
+  <img class="L sky" src="img/h_sky.webp" alt="">
+  <img class="L fg" src="img/z_fg.webp" alt="">
+  <img class="L house" src="img/z_house.webp" alt="">
+  <div class="L fx"></div>
+  <button class="arrow ui" style="left:90px;top:560px;width:206px;height:64px;font-size:40px;padding-left:68px" data-go="d4"><svg viewBox="0 0 206 64" preserveAspectRatio="none"><path d="M206 2H34L2 32l32 30h172"/></svg><span>Play</span></button>
+  <button class="arrow ui" style="left:96px;top:650px;width:172px;height:48px;font-size:32px;padding-left:62px" data-go="house"><svg viewBox="0 0 172 48" preserveAspectRatio="none"><path d="M172 2H28L2 24l26 22h144"/></svg><span>Back</span></button>
+</section>
+
+<!-- DIALOGUE: blurred house, the wizard moves between lines -->
+<section class="scene dlgs" id="d4" data-w="wz4" data-box="120"><img class="L bgb" src="img/blur.webp" alt=""></section>
+<section class="scene dlgs" id="d5" data-w="wz5" data-box="427"><img class="L bgb" src="img/blur.webp" alt=""></section>
+<section class="scene dlgs" id="d6" data-w="wz6" data-box="427"><img class="L bgb" src="img/blur.webp" alt=""></section>
+<section class="scene dlgs" id="d7" data-w="wz7" data-box="427"><img class="L bgb" src="img/blur.webp" alt=""></section>
+<section class="scene dlgs" id="d8" data-w="wz8" data-box="427"><img class="L bgb" src="img/blur.webp" alt=""></section>
+
+<!-- HUB -->
+<section class="scene" id="hub">
+  <img class="L sky" src="img/h_sky.webp" alt="">
+  <img class="L fg" src="img/z_fg.webp" alt="">
+  <img class="L house" src="img/z_house.webp" alt="">
+  <div class="lit"><img src="img/lit1.webp" alt=""><img src="img/lit2.webp" alt=""><img src="img/lit3.webp" alt=""></div>
+  <div class="L fx"></div>
+  <button class="prop ui" style="left:85px;top:36px;width:166px;height:148px" data-go="book" aria-label="About me"><img class="n" src="img/book_n.webp" style="left:0;top:0;width:166px"><img class="h" src="img/book_h.webp" style="left:0;top:0;width:166px;transform:rotate(-6deg) scale(1.12)"></button>
+  <button class="arrow ui" style="left:70px;top:548px;width:268px;height:58px;font-size:31px;padding-left:36px" data-go="warn"><svg viewBox="0 0 268 58" preserveAspectRatio="none"><path d="M268 2H32L2 29l30 27h236"/></svg><span>Character library</span></button>
+  <button class="arrow ui" style="left:70px;top:632px;width:172px;height:52px;font-size:31px;padding-left:56px" data-go="d8"><svg viewBox="0 0 172 52" preserveAspectRatio="none"><path d="M172 2H30L2 26l28 24h142"/></svg><span>Back</span></button>
+  <button class="arrow ui" style="left:70px;top:710px;width:172px;height:52px;font-size:31px;padding-left:56px" data-go="title"><svg viewBox="0 0 172 52" preserveAspectRatio="none"><path d="M172 2H30L2 26l28 24h142"/></svg><span>Home</span></button>
+  <button class="prop ui sign" style="left:993px;top:746px;width:213px;height:231px" data-go="contact" aria-label="Contact me"><img class="n keep" src="img/sign.webp" style="left:0;top:0;width:213px"></button>
+</section>
+
+<!-- BOOK -->
+<section class="scene" id="book">
+  <img class="L" src="img/wood.webp" alt="">
+  <img class="L p" src="img/openbook.webp" style="left:278px;top:266px;width:915px" alt="">
+  <img class="L p" src="img/photo.webp" style="left:357px;top:332px;width:283px" alt="Shahzaib Aamir">
+  <div class="book" style="left:330px;top:548px;width:340px"><h2>About Me</h2>Hi, I'm Shahzaib Aamir,<br>a character designer.<br>It all started with games.</div>
+  <div class="book" style="left:790px;top:322px;width:330px">I've played games since I<br>was twelve, and even then<br>I dreamed of designing<br>characters. My drawing<br>wasn't perfect, but the<br>drive to become a designer<br>lit a fire in me, and I<br>kept going until I became<br>a character designer.</div>
+  <button class="txt ui" style="left:950px;top:806px;font-family:H;font-size:34px;color:#1d1410;text-shadow:none" data-go="hub">Main Menu</button>
+  <button class="prop ui" style="left:8px;top:146px;width:309px;height:790px" data-go="warn" aria-label="Characters library">
+    <img class="n" src="img/staff_n.webp" style="left:90px;top:11px;width:128px"><img class="h" src="img/staff_h.webp" style="left:0;top:0;width:309px">
+    <span class="lbl txt" style="left:76px;top:722px;font-size:24px;text-align:center;line-height:1">Characters<br>Library</span></button>
+  <button class="prop ui" style="left:1088px;top:51px;width:314px;height:440px" data-go="contact" aria-label="Contact me">
+    <img class="n" src="img/skull_n.webp" style="left:3px;top:0;width:309px"><img class="h" src="img/skull_h.webp" style="left:0;top:0;width:314px">
+    <span class="lbl txt" style="left:108px;top:384px;font-size:28px">Contact me</span></button>
+</section>
+
+<!-- CONTACT -->
+<section class="scene" id="contact">
+  <img class="L" src="img/room.webp" alt="">
+  <img class="L p" src="img/sit.webp" style="left:230px;top:367px;width:363px" alt="">
+  <img class="L p" src="img/panel.webp" style="left:606px;top:67px;width:782px" alt="">
+  <button class="arrow ui" style="left:130px;top:183px;width:158px;height:46px;font-size:24px;padding-left:34px" data-go="hub"><svg viewBox="0 0 158 46" preserveAspectRatio="none"><path d="M158 2H26L2 23l24 21h132"/></svg><span>Main Menu</span></button>
+  <button class="arrow ui" style="left:130px;top:243px;width:158px;height:46px;font-size:24px;padding-left:34px" data-go="book"><svg viewBox="0 0 158 46" preserveAspectRatio="none"><path d="M158 2H26L2 23l24 21h132"/></svg><span>About Me</span></button>
+  <button class="arrow ui" style="left:130px;top:302px;width:158px;height:46px;font-size:24px;padding-left:34px" data-go="warn"><svg viewBox="0 0 158 46" preserveAspectRatio="none"><path d="M158 2H26L2 23l24 21h132"/></svg><span>Characters</span></button>
+  <form class="form" id="cform" onsubmit="return sendMail(event)">
+    <div class="lbl" style="left:656px;top:170px;font-size:84px;font-weight:800">Contact me</div>
+    <label for="msg" style="left:683px;top:296px">Your message</label>
+    <textarea id="msg" style="left:658px;top:337px;width:482px;height:268px" placeholder="Tell the wizard what you need…" required></textarea>
+    <label for="em" style="left:683px;top:620px">Your email</label>
+    <input id="em" type="email" style="left:658px;top:660px;width:445px;height:100px" placeholder="you@example.com" required>
+    <button class="send" type="submit" style="left:658px;top:800px;width:310px;height:80px">Send</button>
+  </form>
+  <a class="ico" style="left:1272px;top:470px" href="https://www.linkedin.com/in/shahzaib-aamir-mughal-31839a328" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="3" y="3" width="42" height="42" rx="9"/><path d="M14 20v14M14 13v1M22 34V20m0 7c0-4 3-7 6-7s6 2 6 6v8" stroke-linecap="round"/></svg></a>
+  <a class="ico" style="left:1272px;top:545px" href="mailto:shahzaibaamir24@gmail.com" aria-label="Email"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="3" y="9" width="42" height="30" rx="5"/><path d="M5 12l19 15 19-15" stroke-linejoin="round"/></svg></a>
+  <a class="ico" style="left:1272px;top:620px" href="/" target="_top" aria-label="Portfolio"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 22L24 7l18 15v19H30V29H18v12H6z" stroke-linejoin="round"/></svg></a>
+</section>
+
+<!-- WARNING -->
+<section class="scene" id="warn">
+  <img class="L" src="img/warn.webp" alt="">
+  <div class="say" style="left:480px;top:478px;width:780px;height:300px;justify-content:flex-start;font-size:27px;line-height:1.48"><div class="in"></div></div>
+  <button class="txt ui" style="left:1030px;top:810px;font-size:56px" data-go="lib:mecha">YES</button>
+  <button class="txt ui" style="left:1170px;top:810px;font-size:56px" data-go="hub">NO</button>
+</section>
+
+<!-- LIBRARY -->
+<section class="scene" id="lib">
+  <img class="L libbg" id="libA" src="img/lib_mecha.webp" alt="">
+  <img class="L libbg" id="libB" src="img/lib_mecha.webp" alt="" style="opacity:0">
+  <div class="lbl" id="wise" style="left:114px;top:138px;font-size:46px">Choose wisely</div>
+  <div class="lbl" id="hlth" style="left:951px;top:497px;font-size:32px">Health</div>
+  <button class="card ui" data-c="mecha" style="top:80px;height:186px" aria-label="Mecha 20"></button>
+  <button class="card ui" data-c="dutch" style="top:282px;height:222px" aria-label="Dutch Wan"></button>
+  <button class="card ui" data-c="witch" style="top:520px;height:212px" aria-label="Witch V1"></button>
+  <button class="card ui" data-c="takeshi" style="top:758px;height:212px" aria-label="Takeshi V"></button>
+  <button class="txt ui" style="left:105px;top:670px;font-size:31px" data-go="proc">Transform Yourself</button>
+  <button class="txt ui" id="dtl" style="left:106px;top:719px;font-size:31px" data-go="det">Details</button>
+  <button class="txt ui" style="left:108px;top:955px;font-size:48px" data-go="hub">Back</button>
+</section>
+
+<!-- DETAILS -->
+<section class="scene" id="det">
+  <img class="L" id="detbg" src="img/det_mecha.webp" alt="">
+  <div class="panelT" id="dettxt" style="left:612px;top:132px;width:742px;height:790px"></div>
+  <button class="txt ui" style="left:98px;top:58px;font-size:52px" data-go="lib">Back</button>
+</section>
+
+<!-- PROCESS -->
+<section class="scene" id="proc">
+  <img class="L" id="procbg" src="img/proc_dutch.webp" alt="">
+  <video class="vid" id="pv" muted playsinline loop preload="none"></video>
+  <div class="hint">Sketch → line art → colour → final</div>
+  <button class="txt ui" style="left:126px;top:930px;font-size:46px" data-go="lib">Back</button>
+</section>
+
+<div class="toast" id="toast"></div>
+</div>
+<a id="home" href="/#/wizard" target="_top">&larr; Portfolio</a>
+<div id="rot">Turn your phone sideways for a bigger view</div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], stage=$('#stage');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TXT={
+ d4:"Hello there, I'm Wizard Shahzaib. You must have come to ask what happened to this village. Three years ago, a witch cursed it with a single spell.",
+ d5:"That witch is my wife. The villagers took her beloved cat, and in her rage she turned every one of them into a stick figure with no power and no mind.",
+ d6:"Only I can stand against her magic. And you're an outsider, so the curse can't touch you. You are the one we've been waiting for.",
+ d7:"With my spells I can turn you into any hero from my character cards. Find them in the Character Library, open the book to learn about me, and follow the sign whenever you want to reach me.",
+ d8:"This is my house. Let's step into the world of a character designer and game developer.",
+ warn:"It's me, Shahzaib, again. The oracle foretold your coming, and our long wait is over. I can create any character, so choose wisely: this is our only chance against my wife. You can still turn back. It's dangerous, and you could die. <span style=\"color:#f6cf6a\">Do you want to proceed?</span>"
+};
+// wizard pose per dialogue line: image, left, top, width (from the Figma frames)
+const WZ={wz4:[535,324,373],wz5:[0,324,301],wz6:[1181,324,259],wz7:[0,0,325],wz8:[0,324,310]};
+const NAV={d4:['house2','d5'],d5:['d4','d6'],d6:['d5','d7'],d7:['d6','d8'],d8:['d7','hub']};
+const CH={
+ mecha:{wise:'#f299a5',hx:951,proc:['proc_mecha',450,159,566,792],story:[
+  "In the heart of a bustling city lived Mecha 20, a robot built by visionary engineers to help with the city's daily work: construction, traffic, emergencies. His first rule was to protect the people.",
+  "But Mecha 20 was more than his programming. He was endlessly curious about a world his sensors let him see in ways humans couldn't, from the systems that kept the city running to a sunset over the skyline.",
+  "One quiet evening, a power surge plunged the city into darkness. Mecha 20's sensors caught the anomaly first, and he sprang into action."]},
+ dutch:{wise:'#e18b30',hx:926,proc:['proc_dutch',453,187,544,761],story:[
+  "Dutch was the most powerful land baron in the Texan expanse, until the Wanderlan gang, notorious bounty hunters, robbed his bank and came for his ranch.",
+  "They killed his wife and child in front of him, looted everything he owned and buried him alive on his own land.",
+  "Ten years later, whispers spread of a spectral avenger, the Ghost of Texas, hunting the gang down one by one. Dutch had come back as something unstoppable. The last of the gang forged bullets soaked in \"sacred water\" to stop him, never knowing what they had provoked."]},
+ witch:{wise:'#80c593',hx:926,proc:['proc_witch',435,164,636,790],story:[
+  "Deep in the Enchanted Forest lived Witch V1, a sorceress so close to nature she seemed woven into it. In her ivy-covered cottage she brewed potions, healed the creatures and cast spells to protect the forest. Every tree trusted her.",
+  "Then a jealous sorceress named Seraphina began draining the forest of its life, and the woods started to wither.",
+  "Witch V1 gathered her courage and walked into the darkest part of the forest to face her. Their duel lit up the night with clashing spells."]},
+ takeshi:{wise:'#90bc3d',hx:926,proc:['proc_takeshi',411,172,628,780],story:[
+  "In 1357, the wizard Hideo held the gift of creation. When the emperor of Tsushima learned the Mongols were coming for his island, he ordered Hideo to make a champion no army could beat.",
+  "Hideo blended a tree and a man into Takeshi, a samurai so perfect that the emperor feared he would take the throne, and had Hideo killed for keeping Takeshi hidden.",
+  "Takeshi went rogue and raised his own army. The Mongols offered him a place among them, but he knew who his real enemy was. He struck down the emperor, the Mongols withdrew, and Takeshi disappeared into the woods forever."]}
+};
+
+/* ---------- build dialogue scenes ---------- */
+for (const s of $$('.dlgs')){
+  const id=s.id, w=WZ[s.dataset.w], top=+s.dataset.box, bot=top+207, mid=(top+bot)/2;
+  s.insertAdjacentHTML('beforeend',`
+   <img class="L p wiz" src="img/${s.dataset.w}.webp" style="left:${w[0]}px;top:${w[1]}px;width:${w[2]}px" alt="Wizard Shahzaib">
+   <svg class="box L" viewBox="0 0 1440 1024"><polygon points="206,${mid} 287,${top} 1152,${top} 1233,${mid} 1152,${bot} 287,${bot}"/></svg>
+   <div class="say L" style="top:${top+10}px;left:298px;width:${id==='d6'?780:870}px;height:186px"><div class="in"></div></div>
+   <button class="txt ui" style="left:285px;top:${bot+22}px;font-size:32px" data-go="${NAV[id][0]}">Back</button>
+   <button class="txt ui" style="left:1040px;top:${bot+22}px;font-size:32px" data-go="${NAV[id][1]}">Next</button>`);
+}
+/* fireflies + lamp glows in the outdoor scenes */
+const FF={title:[[150,760],[300,430],[620,280],[1040,250],[1250,640],[870,700],[460,840]],house:[[300,600],[560,520],[880,660],[1200,520],[1040,820]],house2:[[300,640],[460,820],[640,700],[1180,670],[1000,520]],hub:[[300,640],[460,820],[640,700],[1180,670],[1000,520]]};
+for (const [k,pts] of Object.entries(FF)){
+  const fx=document.querySelector('#'+k+' .fx');
+  fx.innerHTML=pts.map(([x,y],i)=>`<i class="ff" style="left:${x}px;top:${y}px;animation-delay:${-i*0.9}s;animation-duration:${5+i%3}s"></i>`).join('')
+   +(k!=='title'&&k!=='house'?'<i class="lamp" style="left:543px;top:548px"></i>':'');
+}
+
+/* ---------- helpers ---------- */
+function fit(){const s=Math.min(innerWidth/1440,innerHeight/1024);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+let typing=null;
+function typeInto(el,html){
+  clearInterval(typing);const tmp=document.createElement('div');tmp.innerHTML=html;el.innerHTML='';
+  const walk=(src,dst)=>{for(const n of [...src.childNodes]){if(n.nodeType===3){for(const c of n.textContent){const s=document.createElement('span');s.className='c';s.textContent=c;dst.appendChild(s);}}else{const e=n.cloneNode(false);dst.appendChild(e);walk(n,e);}}};
+  walk(tmp,el);const cs=[...el.querySelectorAll('.c')];let i=0;
+  if(RM){cs.forEach(c=>c.classList.add('v'));return;}
+  typing=setInterval(()=>{for(let k=0;k<3&&i<cs.length;k++)cs[i++].classList.add('v');if(i>=cs.length)clearInterval(typing);},16);
+  el.parentNode.onclick=()=>{cs.forEach(c=>c.classList.add('v'));clearInterval(typing);};
+}
+const E='cubic-bezier(.65,0,.35,1)', EO='cubic-bezier(.2,.8,.2,1)';
+const A=(el,kf,d,delay=0,e=E)=>el&&!RM?el.animate(kf,{duration:d,delay,easing:e,fill:'both'}):null;
+const q=(sc,s)=>sc.querySelector(s), qa=(sc,s)=>[...sc.querySelectorAll(s)];
+function clearAnims(sc){for(const el of sc.querySelectorAll('*'))el.getAnimations().forEach(a=>a.cancel());sc.getAnimations().forEach(a=>a.cancel());}
+
+/* ---------- transitions: smart-animate style, layer by layer ---------- */
+function transition(from,to){
+  const f=from&&from.id, t=to.id, D=1500;
+  const fade=(sc,a,b,d=600,delay=0)=>A(sc,[{opacity:a},{opacity:b}],d,delay);
+  const uiIn=(sc,delay)=>qa(sc,'.ui').forEach((b,i)=>A(b,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],500,delay+i*70,EO));
+  if(f==='title'&&t==='house'){            // the house rises out of the forest
+    A(q(from,'.sky'),[{transform:'none'},{transform:'translateY(-140px) scale(1.05)',opacity:0}],D);
+    A(q(from,'.fg'),[{transform:'none'},{transform:'translateY(-80px) scale(1.25)',opacity:0}],D);
+    qa(from,'.logo,.sub,.ui,.fx').forEach(e=>A(e,[{opacity:1},{opacity:0,transform:'translateY(-60px)'}],D*.6));
+    A(q(to,'.sky'),[{opacity:0,transform:'translateY(160px) scale(1.08)'},{opacity:1,transform:'none'}],D);
+    A(q(to,'.house'),[{transform:'translateY(720px)'},{transform:'none'}],D);
+    A(q(to,'.fg'),[{opacity:0,transform:'scale(1.35)'},{opacity:1,transform:'none'}],D);
+    A(q(to,'.fx'),[{opacity:0},{opacity:1}],600,D*.7); uiIn(to,D*.75); return D;
+  }
+  if(f==='house'&&t==='title'){
+    A(q(from,'.house'),[{transform:'none'},{transform:'translateY(720px)'}],D);
+    fade(from,1,0,D*.8,D*.2);
+    A(q(to,'.sky'),[{transform:'translateY(-140px) scale(1.05)',opacity:0},{transform:'none',opacity:1}],D);
+    A(q(to,'.fg'),[{transform:'translateY(-80px) scale(1.25)',opacity:0},{transform:'none',opacity:1}],D);
+    qa(to,'.logo,.sub').forEach(e=>A(e,[{opacity:0},{opacity:1}],600,D*.6)); uiIn(to,D*.7); return D;
+  }
+  if((f==='house'&&t==='house2')||(f==='house2'&&t==='house')){   // walk up to the door
+    const zin=t==='house2', d=1100;
+    A(q(zin?to:from,'.house'),zin?[{transform:'scale(.84) translate(20px,120px)',opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:'scale(.84) translate(20px,120px)',opacity:0}],d);
+    A(q(zin?from:to,'.house'),zin?[{transform:'none'},{transform:'scale(1.19) translate(-10px,-90px)'}]:[{transform:'scale(1.19) translate(-10px,-90px)'},{transform:'none'}],d);
+    A(q(zin?to:from,'.fg'),zin?[{transform:'scale(.88)',opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:'scale(.88)',opacity:0}],d);
+    A(q(zin?from:to,'.fg'),zin?[{transform:'none'},{transform:'scale(1.15)'}]:[{transform:'scale(1.15)'},{transform:'none'}],d);
+    fade(to,0,1,d*.6); uiIn(to,d*.6); return d;
+  }
+  if(from&&from.classList.contains('dlgs')&&to.classList.contains('dlgs')){  // the wizard moves to his next spot
+    const a=WZ[from.dataset.w], b=WZ[to.dataset.w], d=700;
+    const w=q(to,'.wiz'); A(w,[{transform:`translate(${a[0]-b[0]}px,${a[1]-b[1]}px)`},{transform:'none'}],d);
+    const dy=(+from.dataset.box)-(+to.dataset.box);
+    if(dy) {A(q(to,'.box'),[{transform:`translateY(${dy}px)`},{transform:'none'}],d); qa(to,'.ui').forEach(e=>A(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],d));}
+    A(q(to,'.say'),[{opacity:0,transform:`translateY(${dy}px)`},{opacity:1,transform:'none'}],d);
+    from.style.zIndex=0; to.style.zIndex=1; return 1;
+  }
+  if(to.classList.contains('dlgs')){        // into the dialogue: house blurs, wizard pops up
+    A(q(to,'.bgb'),[{opacity:0,filter:'blur(0px)'},{opacity:1}],700);
+    A(q(to,'.wiz'),[{transform:'translateY(700px)'},{transform:'none'}],900,150,EO);
+    A(q(to,'.box'),[{opacity:0,transform:'translateY(-30px)'},{opacity:1,transform:'none'}],600,450);
+    A(q(to,'.say'),[{opacity:0},{opacity:1}],400,600); uiIn(to,700); return 900;
+  }
+  if(from&&from.classList.contains('dlgs')&&(t==='hub'||t==='house2')){  // blur clears into the house
+    A(to,[{opacity:0,filter:'blur(14px)'},{opacity:1,filter:'blur(0)'}],900); uiIn(to,600); return 900;
+  }
+  if(t==='lib'&&f!=='det'&&f!=='proc'){A(to,[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],700,0,EO);qa(to,'.card').forEach((c,i)=>A(c,[{transform:'translateX(360px)'},{transform:'none'}],600,250+i*90,EO));return 700;}
+  if(t==='proc'){A(to,[{opacity:0},{opacity:1}],500);A(q(to,'.vid'),[{opacity:0,transform:'scale(.6) translateY(80px)'},{opacity:1,transform:'none'}],700,100,EO);return 600;}
+  if(t==='det'){A(to,[{opacity:0},{opacity:1}],500);A(q(to,'.panelT'),[{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}],600,150,EO);return 600;}
+  A(to,[{opacity:0},{opacity:1}],550); uiIn(to,250); return 550;
+}
+
+/* ---------- characters ---------- */
+let ch='mecha', libTop='libA';
+function setChar(c,anim){
+  const prev=ch; ch=c; const d=CH[c];
+  const cur=$('#'+libTop), nxt=$('#'+(libTop==='libA'?'libB':'libA'));
+  if(anim&&prev!==c&&!RM){
+    nxt.src=`img/lib_${c}.webp`; nxt.style.opacity=1;
+    const dir=Object.keys(CH).indexOf(c)>Object.keys(CH).indexOf(prev)?1:-1;
+    nxt.animate([{opacity:0,transform:`translateY(${dir*40}px) scale(1.03)`},{opacity:1,transform:'none'}],{duration:520,easing:EO,fill:'both'});
+    cur.animate([{opacity:1},{opacity:0}],{duration:520,easing:E,fill:'both'});
+    nxt.style.zIndex=1; cur.style.zIndex=0; libTop=nxt.id;
+    for(const id of ['#wise','#hlth','#dtl'])$(id).animate([{opacity:0},{opacity:1}],{duration:450,delay:120,fill:'both'});
+  } else { cur.src=`img/lib_${c}.webp`; }
+  $('#wise').style.color=d.wise; $('#dtl').style.color=d.wise; $('#hlth').style.left=d.hx+'px';
+  $('#detbg').src=`img/det_${c}.webp`; $('#dettxt').innerHTML=d.story.map(p=>`<p>${p}</p>`).join('');
+  $$('.card').forEach(b=>{b.classList.toggle('sel',b.dataset.c===c);b.style.backgroundImage=`url(img/lib_${c}.webp)`;b.style.backgroundPosition=`-1100px -${parseInt(b.style.top)}px`;});
+}
+
+/* ---------- navigation ---------- */
+let cur=null, busy=0;
+function go(id){
+  if(id.startsWith('lib:')){const c=id.slice(4); if(cur&&cur.id==='lib'){setChar(c,true);return;} setChar(c,false); id='lib';}
+  const next=document.getElementById(id); if(!next||next===cur) return;
+  const now=performance.now(); if(now<busy) return;
+  const prev=cur; if(prev)clearAnims(prev); clearAnims(next);
+  next.classList.add('on'); next.style.zIndex=2;
+  const d=transition(prev,next)||550; busy=now+Math.min(d,700);
+  if(prev){prev.style.zIndex=1; prev.classList.remove('on'); prev.style.visibility='visible'; setTimeout(()=>{if(cur!==prev){prev.style.visibility='';clearAnims(prev);}},d+50);}
+  cur=next;
+  const pv=$('#pv');
+  if(id==='proc'){const p=CH[ch].proc;$('#procbg').src=`img/${p[0]}.webp`;Object.assign(pv.style,{left:p[1]+'px',top:p[2]+'px',width:p[3]+'px',height:p[4]+'px'});pv.poster=`vid/${ch}.jpg`;pv.src=`vid/${ch}.mp4`;pv.playbackRate=.75;pv.play().catch(()=>{});} else pv.pause();
+  if(TXT[id]) setTimeout(()=>typeInto(next.querySelector('.say .in'),TXT[id]), next.classList.contains('dlgs')&&prev&&prev.classList.contains('dlgs')?250:550);
+  if(id==='det')$('#dettxt').scrollTop=0;
+  try{history.replaceState(null,'','#'+id);}catch(e){}
+}
+document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c){go('lib:'+c.dataset.c);return;}const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}});
+addEventListener('keydown',e=>{
+  if(!cur)return; const tag=document.activeElement.tagName; if(tag==='TEXTAREA'||tag==='INPUT')return; const id=cur.id;
+  const fwd={title:'house',house:'house2',house2:'d4',d4:'d5',d5:'d6',d6:'d7',d7:'d8',d8:'hub'};
+  const back={house:'title',house2:'house',d4:'house2',d5:'d4',d6:'d5',d7:'d6',d8:'d7',book:'hub',contact:'hub',warn:'hub',lib:'hub',det:'lib',proc:'lib'};
+  if((e.key==='Enter'||e.key===' '||e.key==='ArrowRight')&&fwd[id]&&!document.activeElement.closest('button')){e.preventDefault();go(fwd[id]);}
+  if((e.key==='Escape'||e.key==='ArrowLeft')&&back[id])go(back[id]);
+});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),3200);};
+window.sendMail=e=>{e.preventDefault();const m=$('#msg').value.trim(),em=$('#em').value.trim();
+  location.href=`mailto:shahzaibaamir24@gmail.com?subject=${encodeURIComponent("Hello from Wizard's Anarchy")}&body=${encodeURIComponent(m+'\n\nReply to: '+em)}`;
+  toast('Your message is flying to the wizard ✦');return false;};
+window.go=go;
+if(window.top!==window)document.body.classList.add('embed');
+setChar('mecha',false);
+
+/* ---------- preload, then start ---------- */
+const FIRST=['t_sky','t_fg','logo','sub','h_sky','h_house','h_fg','z_house','z_fg','blur','wz4'];
+let done=0; const bar=$('#bar');
+Promise.all(FIRST.map(n=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>{done++;bar.style.width=(done/FIRST.length*100)+'%';r();};i.src=`img/${n}.webp`;}))).then(()=>document.fonts.ready).then(()=>{
+  $('#load').classList.add('off');
+  const h=(location.hash||'').slice(1); go(document.getElementById(h)&&!['lib','det','proc'].includes(h)?h:'title');
+  const rest=['lit1','lit2','lit3','wz5','wz6','wz7','wz8','book_n','book_h','sign','wood','openbook','photo','staff_n','staff_h','skull_n','skull_h','room','sit','panel','warn','lib_mecha','lib_dutch','lib_witch','lib_takeshi'];
+  setTimeout(()=>rest.forEach(n=>{const i=new Image();i.src=`img/${n}.webp`;}),1200);
+});
+}
+
+// hovering the house itself lights its windows (alpha-tested against the house layer)
+(()=>{const hub=document.getElementById('hub'),src=hub.querySelector('.house'),W=360,H=256;let map=null,tt;
+ const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0,W,H);map=x.getImageData(0,0,W,H).data;};im.src=src.src;
+ const on=(e)=>{if(!map||e.target.closest('button'))return false;const r=hub.getBoundingClientRect(),px=Math.floor((e.clientX-r.left)/r.width*W),py=Math.floor((e.clientY-r.top)/r.height*H);return px>=0&&py>=0&&px<W&&py<H&&map[(py*W+px)*4+3]>40;};
+ hub.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hub.classList.toggle('lit-on',on(e));});
+ hub.addEventListener('pointerleave',()=>hub.classList.remove('lit-on'));
+ hub.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&on(e)){hub.classList.add('lit-on');clearTimeout(tt);tt=setTimeout(()=>hub.classList.remove('lit-on'),2500);}});
+})();
+</script>
+</body>
+</html>
