@@ -274,3 +274,19 @@ body.zooming{overflow:hidden}
 .how-steps p{color:var(--paper);opacity:.78;line-height:1.45}
 .how-best{max-width:62ch;line-height:1.45}
 @media (max-width:760px){.how-steps{grid-template-columns:1fr;gap:18px}}
+/* Wizard's Anarchy playable block: landscape screen in the game's night purple */
+.p-play.wiz{background:#1c1030;grid-template-columns:1fr;gap:clamp(22px,3vw,40px)}
+@font-face{font-family:'Grandstander';src:url('/wizards-anarchy/fonts/grandstander-latin-600-normal.woff2') format('woff2');font-display:swap}
+.p-play.wiz,.p-play.wiz .px,.p-play.wiz h2,.p-play.wiz button,.p-play.wiz a{font-family:'Grandstander',system-ui,sans-serif;letter-spacing:0}
+.p-play.wiz h2{font-weight:600;text-shadow:none}
+.p-play.wiz .pp-tag{color:#ff8fc5}
+.p-play.wiz .pp-rows div{border-top-color:rgba(255,255,255,.2)}
+.p-play.wiz .pp-rows dt{color:#cbb8ea}
+.pp-land{position:relative;width:100%;aspect-ratio:1440/1024;border-radius:18px;overflow:hidden;background:#150c22;box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.pp-land img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-land iframe{width:100%;height:100%;border:0;display:block;background:#150c22}
+.p-play.wiz .pp-start{background:#2a2547;border:3px solid #fff;border-radius:16px;font-size:18px}
+.p-play.wiz .pp-start:hover{background:#e8559a}
+.p-play.wiz .pp-btn.solid{background:#e8559a;border-color:#e8559a}
+.p-play.wiz .pp-btn:hover{background:#fff;color:#1c1030}
+@media (max-width:760px){.p-play.wiz{grid-template-columns:1fr}}

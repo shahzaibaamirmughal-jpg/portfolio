@@ -1,10 +1,11 @@
 (() => {
 // Each board is cut into 1600px-wide tiles that stack seamlessly, exactly like the Figma board.
 // [full 1600px tiles, height of the last tile, file prefix]
-const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"nest":[17,1205,"c"]};
+const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"wizard":[8,0,"c"],"nest":[17,1205,"c"]};
 const IMGS = {};
 for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
 IMGS.castle[0][0] = 'castle-c01-v2';
+IMGS.wizard[0][0] = 'wizard-c01-v2'; IMGS.wizard[7][0] = 'wizard-c08-v2';
 IMGS.sokcs[3][0] = 'sokcs-s04-v2';    // palette slide: "Color Palette" spelled right   // slide 1 corrected: 20 seconds per move, not 60
 const CDN = 'https://res.cloudinary.com/exsneqjm/image/upload/';
 const url = (name, t='f_auto,q_auto') => CDN + t + '/portfolio/' + name;
@@ -25,6 +26,8 @@ const PROJECTS = [
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/woke-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/woke-trailer-poster', after:2 } },
   { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', idea:'My own idea and my own game, one I want to launch as a designer. I chose a simple 2D illustration style on purpose: I am a designer, not an illustrator, and this is a style I can fully handle myself.', did:'I designed the game and every screen in Figma, then built it and shipped it as a web game and an Android app.', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8', blend:true } },
+  { id:'wizard',   name:"Wizard's Anarchy", role:'Character design, story & UI', idea:'A portfolio you play instead of scroll. I turned my character design work into a short story game: a cursed village, a wizard who is me, and four heroes you can pick to see how each one was made.', did:'I wrote the story, designed the characters and every screen in Figma, and turned the sketch-to-final process into the reward. Then I built it as a playable web game.', tools:'Figma, Illustrator, Photoshop, JavaScript, Claude', thumb:0, h:.70, play:'wizard', playFirst:true,
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/wizard-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/wizard-trailer-poster', after:1, silent:true, label:'Trailer', band:'#1b0f2c' } },
   { id:'nest',     name:'Nest & Co',   role:'UI designer, VR app', idea:'As the UI/UX designer, my focus was the product thinking behind the screens: the features, the user flow and the journey map.', did:'I worked as the UI designer and helped the team ship a VR app, designing its interface in Bezi.', year:'2023', tools:'Figma, Bezi, Miro', thumb:9, h:.80, tn:'nest-thumb2' },
 ];
 PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
@@ -360,7 +363,20 @@ const view = $('#project'), scroller = $('#p-scroll'), slidesEl = $('#p-slides')
 const xpFill = $('#xp-fill'), xpStage = $('#xp-stage');
 let cur = null, from = null;
 // "Built and shipped" block for playable projects (Castle Rush)
-function playHTML(){
+function playHTML(p){
+  if (p && p.play === 'wizard') return `<div class="pp-land"><img src="/wizards-anarchy/preview.jpg" alt="Wizard's Anarchy title screen" loading="lazy"><button type="button" class="pp-start px">&#9654; Play here</button></div>
+  <div class="pp-text">
+    <p class="px pp-tag">Playable - A portfolio you play</p>
+    <h2>Meet the wizard. Pick a hero.</h2>
+    <p class="pp-lede">Wizard's Anarchy is my character design portfolio as a short game. Knock on the wizard's door, hear the story of the cursed village, then open the character library to see each hero's stats, backstory and sketch-to-final process.</p>
+    <dl class="pp-rows">
+      <div><dt>Story</dt><dd>A witch's curse, a wizard who is me, and you as the one the curse can't touch</dd></div>
+      <div><dt>Characters</dt><dd>Mecha 20, Dutch Wan, Witch V1 and Takeshi V, each with stats and a backstory</dd></div>
+      <div><dt>Process</dt><dd>Transform Yourself plays every character from sketch to final art</dd></div>
+      <div><dt>Build</dt><dd>Designed in Figma, built as a web game with Claude (AI) for the code</dd></div>
+    </dl>
+    <div class="pp-btns"><a class="pp-btn solid" href="/wizards-anarchy/" target="_blank" rel="noopener">&#9654; Play full screen</a></div>
+  </div>`;
   return `<div class="pp-phone"><img src="/castle-rush/preview.jpg" alt="Castle Rush gameplay" loading="lazy"><button type="button" class="pp-start px">&#9654; Play here</button></div>
   <div class="pp-text">
     <p class="px pp-tag">Playable - Designed and built from scratch</p>
@@ -377,11 +393,12 @@ function playHTML(){
 }
 function setupPlay(p){
   const box = slidesEl.querySelector('.p-play'); if (!box) return;
+  const wiz = p.play === 'wizard', dir = wiz ? '/wizards-anarchy/' : '/castle-rush/';
   box.querySelector('.pp-start').addEventListener('click', e => {
     e.stopPropagation();
-    if (matchMedia('(max-width:760px)').matches) { location.href = '/castle-rush/'; return; }
-    const ph = box.querySelector('.pp-phone'); ph.classList.add('live');
-    ph.innerHTML = '<iframe src="/castle-rush/game.html" title="Castle Rush game" allow="autoplay"></iframe>';
+    if (matchMedia('(max-width:760px)').matches) { location.href = dir; return; }
+    const ph = box.querySelector(wiz ? '.pp-land' : '.pp-phone'); ph.classList.add('live');
+    ph.innerHTML = wiz ? '<iframe src="/wizards-anarchy/" title="Wizard\'s Anarchy game" allow="autoplay"></iframe>' : '<iframe src="/castle-rush/game.html" title="Castle Rush game" allow="autoplay"></iframe>';
   });
 }
 
@@ -398,7 +415,7 @@ function fill(p){
     `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<1?'eager':'lazy'}">`);
   if (p.video) { const V = p.video;
     imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="none" data-pre="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
-  if (p.play) imgs.splice((p.video ? p.video.after + 1 : 1), 0, `<section class="p-play" data-cursor="" aria-label="Play Castle Rush">${playHTML()}</section>`);
+  if (p.play) imgs.splice((p.video && !p.playFirst ? p.video.after + 1 : 1), 0, `<section class="p-play${p.play==='wizard'?' wiz':''}" data-cursor="" aria-label="Play ${p.name}">${playHTML(p)}</section>`);
   slidesEl.innerHTML = imgs.join('');
   setupPlay(p);
   setupVideo();
