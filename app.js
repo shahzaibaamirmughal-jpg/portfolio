@@ -1,11 +1,10 @@
 (() => {
 // Each board is cut into 1600px-wide tiles that stack seamlessly, exactly like the Figma board.
 // [full 1600px tiles, height of the last tile, file prefix]
-const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"mizan":[[900,1600,1600,1600,1600,1600,1600],1030,"m"],"wizard":[8,0,"c"],"nest":[17,1205,"c"]};
+const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[14,1563,"c"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"mizan":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600],1440,"n"],"wizard":[8,0,"c"],"nest":[17,1205,"c"]};
 const IMGS = {};
 for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
 IMGS.castle[0][0] = 'castle-c01-v2';
-IMGS.mizan[2][0] = 'mizan-m03-v2'; IMGS.mizan[3][0] = 'mizan-m04-v2'; IMGS.mizan[7][0] = 'mizan-m08-v2';   // last tile: personal app + what's next
 IMGS.wizard[0][0] = 'wizard-c01-v2'; IMGS.wizard[1][0] = 'wizard-c02-v2'; IMGS.wizard[4][0] = 'wizard-c05-v2'; IMGS.wizard[7][0] = 'wizard-c08-v2';
 IMGS.sokcs[3][0] = 'sokcs-s04-v2';    // palette slide: "Color Palette" spelled right   // slide 1 corrected: 20 seconds per move, not 60
 const CDN = 'https://res.cloudinary.com/exsneqjm/image/upload/';
