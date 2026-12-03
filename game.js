@@ -103,6 +103,32 @@ a.g-card:hover b{color:#7cff6b}
 .g-hurt{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 120px 30px rgba(238,62,35,.8)}
 .g-hurt.on{animation:gHurt .45s ease-out}
 @keyframes gHurt{0%{opacity:1}100%{opacity:0}}
+.g-lb{margin:14px auto 4px;max-width:560px;text-align:left}
+.g-lb form{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.g-lb input{font:12px "Silkscreen",monospace;background:#16150f;color:var(--paper);border:0;box-shadow:0 0 0 2px #3a382f;padding:9px 10px;width:170px;outline:none;text-transform:uppercase}
+.g-lb input:focus{box-shadow:0 0 0 2px #7cff6b}
+.g-lb form button{margin:0}
+.g-lb .msg{text-align:center;font-size:10px;color:var(--dim);min-height:16px}
+.g-lb .msg.ok{color:#7cff6b}.g-lb .msg.err{color:#ee3e23}
+.g-lb h4{font-weight:400;font-size:11px;text-align:center;color:#f9a21b;margin:6px 0}
+.g-lb ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;font-size:10px;line-height:1}
+@media (max-width:600px){.g-lb ol{grid-template-columns:1fr}}
+.g-lb li{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #26241d}
+.g-lb li i{font-style:normal;color:var(--dim);width:18px}
+.g-lb li img{width:17px;height:15px;image-rendering:pixelated}
+.g-lb li b{font-weight:400;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.g-lb li u{text-decoration:none;color:#f9a21b;font-size:8px}
+.g-lb li.me{background:#1d2a18}.g-lb li.me b{color:#7cff6b}
+.g-lb .stat{text-align:center;font-size:9px;color:var(--dim);margin-top:8px}
+.g-best{font-size:10px;color:#f9a21b;min-height:16px}
+.g-hire{margin:16px auto 6px;max-width:560px;padding:14px 16px;box-shadow:0 0 0 2px #7cff6b;background:#121a0f}
+.g-hire h4{font-weight:400;font-size:13px;color:#7cff6b;margin:0 0 4px}
+.g-hire p{font-size:10px;color:var(--dim);margin:0 0 10px}
+.g-hire form{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.g-hire input{font:11px "Silkscreen",monospace;background:#16150f;color:var(--paper);border:0;box-shadow:0 0 0 2px #3a382f;padding:9px 10px;flex:1 1 180px;min-width:0;outline:none}
+.g-hire input:focus{box-shadow:0 0 0 2px #7cff6b}
+.g-hire form button{margin:0}
+.g-hire .msg{font-size:10px;min-height:16px;margin-top:6px}.g-hire .msg.ok{color:#7cff6b}.g-hire .msg.err{color:#ee3e23}
 .g-toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:12px;color:#7cff6b;opacity:0;transition:opacity .2s}
 `;
 const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -536,6 +562,11 @@ function make3D(T, root){
 
 /* ---------- game ---------- */
 let G = null;
+const LB = {
+  get: () => fetch('/api/score', {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject(new Error('off'))),
+  post: body => fetch('/api/score', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)})
+    .then(r => r.json().catch(() => ({})).then(d => r.ok ? d : Promise.reject(new Error(d.error || 'Could not save'))))
+};
 function startGame(){
   if (G) return;
   const root = document.createElement('div'); root.id = 'game';
@@ -571,13 +602,15 @@ function startGame(){
   const key = e => {
     if (!G) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return endGame(); }
+    if (e.target && e.target.tagName === 'INPUT') return;
     if ([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
     S.keys[e.key.toLowerCase()] = e.type === 'keydown';
     if (e.type === 'keydown' && e.key.toLowerCase() === 'm') { SFX.toggle(); sndB.textContent = 'Sound ' + (SFX.on ? 'on' : 'off') + ' (m)'; }
     if (S.pick && e.type === 'keydown') { const i = SKINS.indexOf(skin);
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') setSkin(SKINS[(i + (e.key === 'ArrowRight' ? 1 : SKINS.length - 1)) % SKINS.length]);
       if (e.key === 'Enter' || e.key === ' ') go(); return; }
-    if (e.type === 'keydown' && e.key.toLowerCase() === 'r' && S.over) restart();
+    if (e.type === 'keydown' && e.key.toLowerCase() === 'r' && S.over && !S.pick) restart();
+    if (e.type === 'keydown' && e.key.toLowerCase() === 'c' && S.over && S.won) keepPlaying();
   };
   addEventListener('keydown', key, true); addEventListener('keyup', key, true);
   // mouse: the ship follows the pointer. touch: drag anywhere to slide the ship (relative, so the finger never hides it), hold to fire
@@ -606,7 +639,8 @@ function startGame(){
 
   function restart(){
     if (caught.every(c => c >= NEED)) caught.fill(0);
-    Object.assign(S, {bullets:[], ebul:[], mobs:[], drops:[], parts:[], hp:5, score:0, spawn:0, over:false, pick:false, t:0, inv:0});
+    Object.assign(S, {bullets:[], ebul:[], mobs:[], drops:[], parts:[], hp:5, score:0, spawn:0, over:false, pick:false, t:0, inv:0, endless:false, won:false});
+    S.run0 = performance.now(); S.sent = false;
     pop.hidden = true; hud();
   }
   // hangar: pick a skin before take-off (in 3D the real ship turns in place while you choose)
@@ -620,17 +654,19 @@ function startGame(){
     pop.querySelectorAll('.g-skin').forEach(b => b.classList.toggle('on', b.dataset.k === k.id));
     const n = pop.querySelector('.g-who'); if (n) n.textContent = k.name + ' \u00b7 ' + (k.id === 'classic' ? 'the original' : k.who + "'s colours");
   }
-  function go(){ SFX.launch(); restart(); say(matchMedia('(pointer:coarse)').matches ? 'Drag to move. Hold to fire.' : 'Shoot the bugs, deadlines and revisions. Catch the hidden work.'); }
+  function go(){ SFX.launch(); restart(); LB.post({type:'play'}).catch(() => {}); say(matchMedia('(pointer:coarse)').matches ? 'Drag to move. Hold to fire.' : 'Shoot the bugs, deadlines and revisions. Catch the hidden work.'); }
   function hangar(){
     Object.assign(S, {over:true, pick:true, mobs:[], bullets:[], ebul:[], drops:[]});
     root.classList.add('picking');
     pop.innerHTML = `<h2>Choose your ship</h2><p class="sub">Every skin wears the colours of one of my characters.</p>
       <div class="g-skins">${SKINS.map(k => `<button type="button" class="g-skin" data-k="${k.id}" aria-label="${k.name}"><img src="${shipPic(k)}" alt=""><b>${k.name}</b><i>${[k.body, k.A, k.R, k.fl].map(c => `<u style="background:${c}"></u>`).join('')}</i></button>`).join('')}</div>
-      <p class="g-who"></p><button type="button" data-go>Launch</button>`;
+      <p class="g-who"></p><p class="g-best"></p><button type="button" data-go>Launch</button>`;
     pop.classList.add('hangar'); pop.hidden = false;
     pop.querySelectorAll('.g-skin').forEach(b => { const k = SKINS.find(s => s.id === b.dataset.k); b.onclick = () => setSkin(k); b.onmouseenter = () => setSkin(k); });
     pop.querySelector('[data-go]').onclick = () => { root.classList.remove('picking'); pop.classList.remove('hangar'); go(); };
     setSkin(skin);
+    LB.get().then(d => { const el = pop.querySelector('.g-best'); if (!el || !d.top || !d.top.length) return;
+      el.textContent = `High score ${d.top[0].s} by ${d.top[0].n}` + (d.plays ? `  \u00b7  played ${d.plays} ${d.plays === 1 ? 'time' : 'times'}` : ''); }).catch(() => {});
   }
   function hud(){
     hpBar.style.width = (S.hp/5*100) + '%';
@@ -650,14 +686,70 @@ function startGame(){
       ? `<a class="g-card" href="${w.url}" target="_blank" rel="noopener"><img src="${w.big}" alt=""><b>${w.name} \u2197</b><span>${w.kind}</span></a>`
       : `<div class="g-card locked"><img src="${w.big}" alt=""><b>Locked</b><span>Catch it to unlock</span></div>`).join('');
     const got = caught.filter(c => c >= NEED).length;
-    pop.innerHTML = (win ? `<h2>Stage clear</h2>` : `<h2>Game over</h2>Score ${S.score} &middot; Unlocked ${got}/${WORK.length}<br>`) +
+    S.won = win;
+    pop.innerHTML = (win ? `<h2>Stage clear</h2>Score ${S.score} &middot; All work unlocked<br>` : `<h2>Game over</h2>Score ${S.score}${S.endless ? ' &middot; Endless mode' : ''} &middot; Unlocked ${got}/${WORK.length}<br>`) +
       `<p class="sub">${got ? 'These links open work I haven\u2019t shown on the site. Open them and explore.' : 'Catch the falling work to unlock links to projects I haven\u2019t shown on the site.'}</p>` +
+      (win || S.endless ? `<div class="g-hire"></div>` : '') +
+      `<div class="g-lb"></div>` +
       `<div class="g-cards">${cards}</div>` +
-      (win ? `<button type="button" data-r>Play again</button><button type="button" data-s>Change ship</button><button type="button" data-x>Back to portfolio</button>` : `<button type="button" data-r>Retry (R)</button><button type="button" data-s>Change ship</button><button type="button" data-x>Exit</button>`);
+      (win ? `<button type="button" data-c>Keep playing (C)</button><button type="button" data-r>Play again</button><button type="button" data-s>Change ship</button><button type="button" data-x>Back to portfolio</button>` : `<button type="button" data-r>Retry (R)</button><button type="button" data-s>Change ship</button><button type="button" data-x>Exit</button>`);
     pop.hidden = false;
     pop.querySelector('[data-r]').onclick = restart;
+    if (win) pop.querySelector('[data-c]').onclick = keepPlaying;
     pop.querySelector('[data-x]').onclick = endGame;
     pop.querySelector('[data-s]').onclick = hangar;
+    board(pop.querySelector('.g-lb'));
+    hire(pop.querySelector('.g-hire'));
+  }
+  // ---------- leaderboard (api/score on Vercel + Upstash Redis) ----------
+  const shipIcon = {}; const iconOf = id => shipIcon[id] || (shipIcon[id] = shipPic(SKINS.find(k => k.id === id) || SKINS[0]));
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function listHTML(d, me){
+    if (!d.top || !d.top.length) return '<h4>No scores yet. Be the first.</h4>';
+    return `<h4>Top 10</h4><ol>${d.top.map((r,i) => `<li class="${me && r.n.toLowerCase() === me.toLowerCase() ? 'me' : ''}"><i>${i+1}</i><img src="${iconOf(r.k)}" alt=""><b>${esc(r.n)}</b>${r.e ? '<u>endless</u>' : ''}<span>${r.s}</span></li>`).join('')}</ol>` +
+      `<p class="stat">${d.plays} ${d.plays === 1 ? 'game' : 'games'} played · ${d.players} ${d.players === 1 ? 'player' : 'players'}</p>`;
+  }
+  function board(el){
+    if (!el) return;
+    const canSave = S.score > 0 && !S.sent;
+    let saved = ''; try { saved = localStorage.getItem('rocketName') || ''; } catch (_) {}
+    el.innerHTML = (canSave ? `<form><input maxlength="12" placeholder="Your name" value="${esc(saved)}" aria-label="Your name"><button type="submit">Save score</button></form>` : '') + `<p class="msg"></p><div class="lb-list"></div>`;
+    const msg = el.querySelector('.msg'), list = el.querySelector('.lb-list');
+    LB.get().then(d => list.innerHTML = listHTML(d, saved)).catch(() => { el.hidden = true; });
+    const f = el.querySelector('form'); if (!f) return;
+    f.onsubmit = e => { e.preventDefault(); const name = f.querySelector('input').value.trim();
+      if (!/^[A-Za-z0-9 ._-]{2,12}$/.test(name)) { msg.className = 'msg err'; msg.textContent = 'Name: 2-12 letters or numbers'; return; }
+      f.querySelector('button').disabled = true; msg.className = 'msg'; msg.textContent = 'Saving...';
+      LB.post({type:'score', name, score:S.score, ship:skin.id, endless:!!S.endless, dur:(performance.now() - S.run0)/1000})
+        .then(d => { S.sent = true; try { localStorage.setItem('rocketName', name); } catch (_) {}
+          f.remove(); msg.className = 'msg ok'; msg.textContent = d.best ? (d.rank ? `Saved. You're #${d.rank}` : 'Saved') : `Your best is still higher · rank #${d.rank}`;
+          list.innerHTML = listHTML(d, name); SFX.select(); })
+        .catch(err => { f.querySelector('button').disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Could not save'; });
+    };
+  }
+  // "let's talk": shown to players who cleared the stage. Emails stay private (read at /api/leads).
+  function hire(el){
+    if (!el) return;
+    let done = false; try { done = localStorage.getItem('rocketHire') === '1'; } catch (_) {}
+    if (done) { el.innerHTML = `<h4>Thanks, I'll be in touch.</h4>`; return; }
+    LB.get().catch(() => { el.hidden = true; });
+    el.innerHTML = `<h4>Liked the hidden work? Let's talk.</h4><p>Leave your email and I'll reach out about your project or role. Only used to contact you about work. Never shared.</p>
+      <form><input type="email" required placeholder="Your email" aria-label="Your email"><input maxlength="60" placeholder="Company or role (optional)" aria-label="Company or role"><button type="submit">Send</button></form><div class="msg"></div>`;
+    const f = el.querySelector('form'), msg = el.querySelector('.msg');
+    f.onsubmit = e => { e.preventDefault(); const [em, ab] = f.querySelectorAll('input');
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em.value.trim())) { msg.className = 'msg err'; msg.textContent = 'Check your email'; return; }
+      let name = ''; try { name = localStorage.getItem('rocketName') || ''; } catch (_) {}
+      f.querySelector('button').disabled = true; msg.className = 'msg'; msg.textContent = 'Sending...';
+      LB.post({type:'lead', email:em.value.trim(), about:ab.value.trim(), name, score:S.score})
+        .then(() => { try { localStorage.setItem('rocketHire', '1'); } catch (_) {} el.innerHTML = `<h4>Thanks, I'll be in touch.</h4>`; SFX.unlock(); })
+        .catch(err => { f.querySelector('button').disabled = false; msg.className = 'msg err'; msg.textContent = err.message || 'Could not send'; });
+    };
+  }
+  // after a clear, carry on in the same run: same score and health, monsters keep getting faster
+  function keepPlaying(){
+    if (!S.won) return;
+    Object.assign(S, {over:false, won:false, endless:true, inv:1.5, ebul:[], sent:false});
+    pop.hidden = true; hud(); SFX.launch(); say('Endless mode. How long can you last?');
   }
   function frame(now){
     const dt = Math.min(.05, (now - S.last) / 1000); S.last = now; S.t += dt;
@@ -697,7 +789,7 @@ function startGame(){
       if (Math.abs(d.x + 8 - S.x) < 12 && d.y + 12 > S.G - 22 && d.y < S.G - 8) {
         d.dead = true; S.score += 50; S.fx.push({t:'loot', x:d.x + 8, y:d.y + 6});
         if (caught[d.i] < NEED) { caught[d.i]++; (caught[d.i] >= NEED ? SFX.unlock : SFX.loot).call(SFX); say(caught[d.i] >= NEED ? 'Unlocked: ' + WORK[d.i].name : WORK[d.i].name + ' ' + caught[d.i] + '/' + NEED); }
-        hud(); if (caught.every(c => c >= NEED)) finish(true);
+        hud(); if (!S.endless && caught.every(c => c >= NEED)) finish(true);
       }
     }
     S.drops = S.drops.filter(d => !d.dead && d.y < S.H);
