@@ -400,7 +400,7 @@ function playHTML(p){
       <div><dt>Build</dt><dd>HTML5 canvas and JavaScript, built with Claude (AI) for the code</dd></div>
       <div><dt>Playable</dt><dd>Web game and Android app (APK v1.4, direct download), saves progress on device</dd></div>
     </dl>
-    <div class="pp-btns"><a class="pp-btn solid" href="/castle-rush/" target="_blank" rel="noopener">&#9654; Play full screen</a><a class="pp-btn" href="/castle-rush/CastleRush.apk" download>Download for Android <small>APK, 2.7 MB</small></a></div>
+    <div class="pp-btns"><a class="pp-btn solid" href="/castle-rush/" target="_blank" rel="noopener">&#9654; Play full screen</a><a class="pp-btn" href="/castle-rush/CastleRush.apk" download>Download for Android <small>APK, 5.4 MB</small></a></div>
   </div>`;
 }
 function setupPlay(p){

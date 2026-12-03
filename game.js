@@ -26,6 +26,7 @@ const css = `
 #scroll-cue i{font-style:normal;animation:cueB 1s steps(2) infinite}
 @keyframes cueB{50%{transform:translateY(4px)}}
 #scroll-cue.off{opacity:0}
+@media (max-width:640px),(hover:none){#scroll-cue{display:none}}
 #about{padding-bottom:90px}
 #qm:hover{color:var(--paper)}
 #qm:hover svg{transform:translateY(-2px)}
