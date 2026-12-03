@@ -33,7 +33,16 @@ const PROJECTS = [
 ];
 PROJECTS.forEach((p,i) => { p.i = i; p.thumbSrc = url(p.tn||p.id+'-thumb'); p.slides = IMGS[p.id].map(([src,w,h]) => ({src:url(src), w, h})); });
 const N = PROJECTS.length, two = n => String(n).padStart(2,'0');
-const nextOf = p => PROJECTS[(p.i+1)%N], prevOf = p => PROJECTS[(p.i-1+N)%N];
+// work filter: which group of stages is showing (All, Branding, UI/UX, Game design)
+const CATS = {"sokcs": "branding", "castle": "game uiux", "mizan": "uiux", "hawwal": "branding", "wizard": "game", "obo": "branding", "woke": "game", "keeso": "branding", "biotan": "branding", "nest": "uiux", "gardians": "branding game"};
+PROJECTS.forEach(p => p.cats = (CATS[p.id] || '').split(' '));
+const FILTERS = { branding:'branding', uiux:'uiux', 'game-design':'game' };   // link slug -> group
+let curF = 'all';
+const has = (p, f = curF) => f === 'all' || p.cats.includes(f);
+const listF = () => PROJECTS.filter(p => has(p));
+const homeHash = () => { const s = Object.keys(FILTERS).find(k => FILTERS[k] === curF); return s ? '#/' + s : '#/'; };
+const stepF = (p, d) => { const L = listF(), k = L.indexOf(p); return k < 0 ? PROJECTS[(p.i + d + N) % N] : L[(k + d + L.length) % L.length]; };
+const nextOf = p => stepF(p, 1), prevOf = p => stepF(p, -1);
 
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,6 +107,7 @@ for (let c = 0; c < COPIES; c++) {
   PROJECTS.forEach((p,i) => {
     const li = document.createElement('li');
     li.style.height = `calc(${p.h} * var(--strip-h) + var(--lv))`;
+    li.dataset.i = i;
     if (c !== 1) li.setAttribute('aria-hidden','true');
     li.innerHTML = `<button type="button" data-cursor="View" aria-label="Open ${p.name}"${c!==1?' tabindex="-1"':''}><img src="${p.thumbSrc}" crossorigin="anonymous" alt="${c===1?p.name:''}" loading="eager" decoding="async">${p.play ? '<span class="play-badge px">Playable</span>' : ''}</button>`
       + `<span class="lv px" aria-hidden="true"><i>Stage ${two(i+1)}</i> ${p.name}${p.featured ? ' <b>★</b>' : ''}</span>`;
@@ -190,12 +200,13 @@ let target = 0, raf = 0, sx = 0, setW = 0;
 const measure = () => { const items = strip.children; setW = items[M].offsetLeft - items[0].offsetLeft; };
 const loopFix = () => {
   if (!setW) return;
+  if (curF !== 'all') { const max = wrap.scrollWidth - wrap.clientWidth; sx = Math.max(0, Math.min(max, sx)); target = Math.max(0, Math.min(max, target)); wrap.scrollLeft = sx; return; }   // a filtered row has no loop
   if (sx < setW * .5) { sx += setW; target += setW; }
   else if (sx > setW * 1.5) { sx -= setW; target -= setW; }
   wrap.scrollLeft = sx;
 };
 const start = () => { measure(); sx = setW; wrap.scrollLeft = sx; };
-const remeasure = () => { const k = setW ? sx / setW : 1; measure(); sx = setW * k; loopFix(); };
+const remeasure = () => { if (curF !== 'all') return; const k = setW ? sx / setW : 1; measure(); sx = setW * k; loopFix(); };
 addEventListener('load', start); addEventListener('resize', remeasure);
 strip.querySelectorAll('img').forEach(im => im.complete || im.addEventListener('load', remeasure, {once:true}));
 start();
@@ -426,7 +437,7 @@ function fill(p){
   nextEl.href = '#/'+nx.id; nextEl.innerHTML = sideHTML(nx, 'Next'); nextEl.setAttribute('aria-label', 'Next project: '+nx.name);
   endEl.href = '#/'+nx.id;
   endEl.innerHTML = `<span class="px">Stage clear</span><span class="end-next">Next: ${nx.name}</span><img src="${nx.thumbSrc}" crossorigin="anonymous" alt="">`;
-  xpStage.textContent = `Stage ${two(p.i+1)}/${two(N)}`;
+  { const L = listF(), k = L.indexOf(p); xpStage.textContent = k < 0 ? `Stage ${two(p.i+1)}/${two(N)}` : `Stage ${two(k+1)}/${two(L.length)}`; }
   scroller.scrollTop = 0; xp();
   view.classList.remove('cleared');
   document.title = `${p.name} — Shahzaib Aamir Mughal`;
@@ -488,7 +499,7 @@ addEventListener('hashchange', () => { if (!zoom.hidden) closeZoom(); });
 slidesEl.addEventListener('click', e => {
   if (e.target.closest('.p-play')) return;
   if (!fine && e.target.tagName === 'IMG') { openZoom(e.target, e); return; }
-  location.hash = '#/';
+  location.hash = homeHash();
 });
 ['#side-prev','#side-next','#p-end'].forEach(s => {
   const a = $(s);
@@ -584,13 +595,33 @@ async function closeProject(){
   view.hidden = true; view.style.background = ''; view.classList.remove('entering','folding','swap');
   cur = null; document.title = 'Shahzaib Aamir Mughal — Brand, UI/UX & Game Designer';
 }
-$('#p-close').addEventListener('click', () => { location.hash = '#/'; });
+$('#p-close').addEventListener('click', () => { location.hash = homeHash(); });
 addEventListener('keydown', e => {
-  if (!cur) { if (e.key === 'Escape' && !$('#about').hidden) location.hash = '#/'; return; }
-  if (e.key === 'Escape') location.hash = '#/';
+  if (!cur) { if (e.key === 'Escape' && !$('#about').hidden) location.hash = homeHash(); return; }
+  if (e.key === 'Escape') location.hash = homeHash();
   if (e.key === 'ArrowRight') { from = $('#side-next img'); location.hash = '#/'+nextOf(cur).id; }
   if (e.key === 'ArrowLeft')  { from = $('#side-prev img'); location.hash = '#/'+prevOf(cur).id; }
 });
+
+/* ---------- work filter: toggles under "Select a stage" ---------- */
+const modes = $('#modes');
+modes.querySelectorAll('button').forEach(b => b.querySelector('i').textContent = two(b.dataset.f === 'all' ? N : PROJECTS.filter(p => has(p, b.dataset.f)).length));
+function applyFilter(f){
+  const changed = f !== curF; curF = f;
+  modes.querySelectorAll('button').forEach(b => { const on = b.dataset.f === f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  strip.querySelectorAll('li').forEach(li => {
+    const copy = li.hasAttribute('aria-hidden');                 // the looping copies only show under All
+    if (li.classList.contains('locked')) { li.hidden = f !== 'all' && copy; return; }   // the ? stage stays in every group
+    const k = +li.dataset.i, show = has(PROJECTS[k]) && (f === 'all' || !copy);
+    li.hidden = !show;
+    if (show) li.querySelector('.lv i').textContent = `Stage ${two(f === 'all' ? k + 1 : PROJECTS.filter((p, j) => j <= k && has(p)).length)}`;
+  });
+  strip.classList.toggle('filtered', f !== 'all');
+  if (changed) { if (f === 'all') start(); else { sx = 0; wrap.scrollLeft = 0; } }
+}
+modes.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  const slug = Object.keys(FILTERS).find(k => FILTERS[k] === b.dataset.f);
+  location.hash = slug ? '#/' + slug : '#/'; });
 
 /* ---------- routing (one transition at a time; the latest request wins) ---------- */
 let want = null, running = false;
@@ -600,6 +631,7 @@ async function route(){
   running = true;
   while (true) {
     const h = want, p = PROJECTS.find(x => x.id === h);
+    if (!p && h !== 'about') applyFilter(FILTERS[h] || 'all');
     if (p && cur !== p) { const src = from; from = null; await openProject(p, src); }
     else if (!p && cur) await closeProject();
     document.body.classList.toggle('about-open', h === 'about');

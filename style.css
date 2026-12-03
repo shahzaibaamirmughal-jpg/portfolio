@@ -290,3 +290,17 @@ body.zooming{overflow:hidden}
 .p-play.wiz .pp-btn.solid{background:#e8559a;border-color:#e8559a}
 .p-play.wiz .pp-btn:hover{background:#fff;color:#1c1030}
 @media (max-width:760px){.p-play.wiz{grid-template-columns:1fr}}
+
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:12px;letter-spacing:.04em}
+.modes button{font:inherit;letter-spacing:inherit;color:var(--dim);background:none;border:1px solid var(--faint);padding:7px 10px 6px;cursor:pointer;transition:color .15s,border-color .15s}
+.modes button i{font-style:normal;margin-left:6px;color:var(--faint)}
+.modes button:hover{color:var(--paper);border-color:var(--dim)}
+.modes button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.modes button.on i{color:var(--dim)}
+.strip li[hidden]{display:none}
+.heading{z-index:3;pointer-events:none}
+.modes{pointer-events:auto}
+@media (max-width:640px){
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:340px}
+  .modes button{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 9px}
+}
