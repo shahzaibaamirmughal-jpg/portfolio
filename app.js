@@ -5,7 +5,7 @@ const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":
 const IMGS = {};
 for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
 IMGS.castle[0][0] = 'castle-c01-v2';
-IMGS.mizan[7][0] = 'mizan-m08-v2';   // last tile: personal app + what's next
+IMGS.mizan[2][0] = 'mizan-m03-v2'; IMGS.mizan[3][0] = 'mizan-m04-v2'; IMGS.mizan[7][0] = 'mizan-m08-v2';   // last tile: personal app + what's next
 IMGS.wizard[0][0] = 'wizard-c01-v2'; IMGS.wizard[1][0] = 'wizard-c02-v2'; IMGS.wizard[4][0] = 'wizard-c05-v2'; IMGS.wizard[7][0] = 'wizard-c08-v2';
 IMGS.sokcs[3][0] = 'sokcs-s04-v2';    // palette slide: "Color Palette" spelled right   // slide 1 corrected: 20 seconds per move, not 60
 const CDN = 'https://res.cloudinary.com/exsneqjm/image/upload/';
