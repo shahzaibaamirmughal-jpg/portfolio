@@ -14,7 +14,7 @@ const loadImg = src => new Promise(r => { const i = new Image(); i.crossOrigin='
 const PROJECTS = [
   { id:'sokcs',    name:'Sokcs',       role:'Brand identity & art direction, solo', idea:'Most sock sellers in Pakistan work on sales, not design, and it shows. I wanted Sokcs to stand out instead: the one sock brand here with its own distinctive visuals and art direction.', did:'I built the Sokcs identity on my own and set its art direction for socks for everyone, from formal to funky: logo, colour palette, packaging and marketing cards.', year:'2026', tools:'Illustrator, Photoshop', thumb:0, h:1.0, featured:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/sokcs-brand-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/sokcs-brand-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#0a0a0a' } },
-  { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', idea:'My own idea and my own game, one I want to launch as a designer. I chose a simple 2D illustration style on purpose: I am a designer, not an illustrator, and this is a style I can fully handle myself.', did:'I designed the game and every screen in Figma, then built it and shipped it as a web game and an Android app.', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
+  { id:'castle',   name:'Castle Rush', role:'Game design, UI/UX & build', idea:'My own idea and my own game, one I want to launch as a designer. I chose a simple 2D illustration style on purpose: I am a designer, not an illustrator, and this is a style I can fully handle myself.', did:'I designed the game and every screen in Figma, then built it as a playable web game and an Android app you can download.', year:'2026', tools:'Figma, Illustrator, JavaScript, Claude', thumb:0, h:.70, play:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/portfolio/castle-trailer-v3.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/castle-trailer-v2-poster', after:1, portrait:true, label:'Game trailer', band:'#6cb4e8', blend:true } },
   { id:'hawwal',   name:'Hawwal',      role:'Brand identity', idea:'A streetwear brand built to show Saudi culture. To bring out those roots, I took the whole brand into the desert.', did:'I designed the identity and set its mood: how the brand should be portrayed.', tools:'Illustrator, Photoshop', thumb:1, h:1.00,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
@@ -362,7 +362,7 @@ const visible = el => { if (!el) return false; const r = el.getBoundingClientRec
 const view = $('#project'), scroller = $('#p-scroll'), slidesEl = $('#p-slides');
 const xpFill = $('#xp-fill'), xpStage = $('#xp-stage');
 let cur = null, from = null;
-// "Built and shipped" block for playable projects (Castle Rush)
+// "Built and playable" block for playable projects (Castle Rush)
 function playHTML(p){
   if (p && p.play === 'wizard') return `<div class="pp-land"><img src="/wizards-anarchy/preview.jpg" alt="Wizard's Anarchy title screen" loading="lazy"><button type="button" class="pp-start px">&#9654; Play here</button></div>
   <div class="pp-text">
@@ -381,12 +381,12 @@ function playHTML(p){
   <div class="pp-text">
     <p class="px pp-tag">Playable - Designed and built from scratch</p>
     <h2>I designed it, then I built it.</h2>
-    <p class="pp-lede">Castle Rush began as my game design and UI/UX project. I took it the whole way from Figma to a finished game: rules and balancing, every screen, animation and sound, then shipped it as an Android app.</p>
+    <p class="pp-lede">Castle Rush began as my game design and UI/UX project. I took it the whole way from Figma to a finished game: rules and balancing, every screen, animation and sound, then built it as a web game and an Android app.</p>
     <dl class="pp-rows">
       <div><dt>Design</dt><dd>Dice-to-card rules, 5-try rounds, shields, charged attacks, 6 rival kingdoms</dd></div>
       <div><dt>UI/UX</dt><dd>Every screen designed in Figma, then animated: loading, results, level-ups</dd></div>
       <div><dt>Build</dt><dd>HTML5 canvas and JavaScript, built with Claude (AI) for the code</dd></div>
-      <div><dt>Shipped</dt><dd>Web game and Android app (APK v1.4), saves progress on device</dd></div>
+      <div><dt>Playable</dt><dd>Web game and Android app (APK v1.4, direct download), saves progress on device</dd></div>
     </dl>
     <div class="pp-btns"><a class="pp-btn solid" href="/castle-rush/" target="_blank" rel="noopener">&#9654; Play full screen</a><a class="pp-btn" href="/castle-rush/CastleRush.apk" download>Download for Android <small>APK, 2.7 MB</small></a></div>
   </div>`;
