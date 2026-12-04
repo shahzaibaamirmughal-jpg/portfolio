@@ -1,7 +1,7 @@
 (() => {
 // Each board is cut into 1600px-wide tiles that stack seamlessly, exactly like the Figma board.
 // [full 1600px tiles, height of the last tile, file prefix]
-const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[8,1250,"n"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"mizan":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1560,"q"],"wizard":[8,0,"c"],"nest":[17,1205,"c"],"onevoice":[[900,1600,1600,1600,1600,1600,1600,1600,1600],567,"v"]};
+const D = {"sokcs":[[900,900,900,900,900,900,900,900,900,900],900,"s"],"biotan":[[1000,900,1000,1000,1000],1000,"e"],"hawwal":[[1200,1600,1600,1600,1600,1600],1584,"d"],"keeso":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1305,"d"],"obo":[8,1250,"n"],"gardians":[11,471,"c"],"woke":[[1600,200,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],679,"d"],"castle":[8,1033,"c"],"mizan":[[900,1600,1600,1600,1600,1600,1600,1600,1600,1600,1600],1560,"q"],"wizard":[8,0,"c"],"nest":[17,1205,"c"],"onevoice":[[900,1600,1600,1600,1600,1600,1600,624,1600],527,"w"]};
 const IMGS = {};
 for (const k in D) { const [n,last,pre] = D[k], hs = Array.isArray(n) ? n : Array(n).fill(1600); if (last) hs.push(last); IMGS[k] = hs.map((h,i) => [`${k}-${pre}${String(i+1).padStart(2,'0')}`, 1600, h]); }
 IMGS.castle[0][0] = 'castle-c01-v2';
@@ -20,7 +20,8 @@ const PROJECTS = [
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/hawwal-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/hawwal-reel-poster', after:1, portrait:true, silent:true, label:'Brand reel', band:'#234224' } },
   { id:'mizan',    name:'Mizan',       role:'App design, UI/UX & build', idea:'A personal app, made by me for me. My prayers, my water and three wallets lived in five different apps, so I wanted one place that keeps them in balance. Mizan means balance. Next, I plan to test it with hostelites living away from their own city, and grow it into a bigger app.', did:'I set the name, logo and look and directed every screen in my style, then built it with Claude as an Android 16 app: prayer times with an azan for each prayer, a Qibla compass, water and money reminders, a monthly budget for each wallet, and a health plan with BMI, steps, calories and sleep measured from screen use.', tools:'Figma, Claude', thumb:0, h:.70 },
   { id:'onevoice', name:'One Voice',   role:'App concept, brand identity, UI/UX & motion', idea:'A personal app: train a model on your own voice, then hear the songs you love sung back by you, each in the style of the artist who made it famous. It began as a voice cloner; I turned it personal, so no one else\'s voice is ever used and consent sits in every step.', did:'I named it, designed the Signal logo and the whole app in a dark, liquid-glass look with dot-matrix motion, mapped the sitemap, journey and flow, directed the trailer, and built it with Claude as a working Android app that records with the real microphone. Next: training the voice model on my own laptop.', tools:'Figma, Claude', thumb:0, h:.70,
-    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/onevoice-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/onevoice-reel-poster', after:1, portrait:true, label:'App trailer', band:'#0D0410' } },
+    video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/onevoice-reel.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/onevoice-reel-poster', after:1, portrait:true, label:'App trailer', band:'#0D0410' },
+    more:[{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/onevoice-motion.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/onevoice-motion-poster', after:9, silent:true, label:'Motion screens', band:'#0D0410' }] },
   { id:'wizard',   name:"Wizard's Anarchy", role:'Character concepts, story & UI', idea:'A portfolio you play instead of scroll. I turned my character concepts into a short story game: a cursed village, a wizard who is me, and four heroes you can pick to see how each one was made. The ideas and characters are mine; the final drawings are by an illustrator I commissioned.', did:'I wrote the story, came up with every character (idea, look, personality and backstory), sketched them rough and briefed an illustrator to draw the final art. I designed every screen in Figma, then built it as a playable web game.', tools:'Figma, Illustrator, Photoshop, JavaScript, Claude', thumb:0, h:.70, play:'wizard', playFirst:true,
     video:{ src:'https://res.cloudinary.com/exsneqjm/video/upload/q_auto,vc_auto/portfolio/wizard-trailer.mp4', poster:'https://res.cloudinary.com/exsneqjm/image/upload/f_auto,q_auto/portfolio/wizard-trailer-poster', after:1, silent:true, label:'Trailer', band:'#1b0f2c' } },
   { id:'obo',      name:'OBO',         role:'Brand identity', idea:'Streetwear that leads with confidence: one heavy, extruded wordmark in Impact Orange against black, white and concrete greys, strong enough to work as a tag, a pattern or a full drop campaign.', did:'I designed the identity and set its mood: how the brand should be portrayed.', tools:'Illustrator, Photoshop', thumb:8, h:.88 },
@@ -427,8 +428,9 @@ function fill(p){
   $('#p-did').textContent = p.did || ''; $('#p-did').hidden = !p.did;
   const imgs = p.slides.map((s,i) =>
     `<img src="${s.src}" width="${s.w}" height="${s.h}" alt="${p.name}, image ${i+1} of ${p.slides.length}" crossorigin="anonymous" decoding="async" loading="${i<1?'eager':'lazy'}">`);
-  if (p.video) { const V = p.video;
-    imgs.splice(V.after, 0, `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="none" data-pre="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`); }
+  const vidBox = V => `<div class="p-video${V.portrait?' portrait':''}${V.blend?' blend':''}${V.silent?' silent':''}"${V.silent?'':' data-cursor="Sound on"'}${V.band?` style="background:${V.band}"`:''}><video src="${V.src}" poster="${V.poster}" muted loop playsinline preload="none" data-pre="metadata" aria-label="${p.name} ${V.label||'trailer'}"></video>${V.silent?'':'<button type="button" class="p-sound px">Sound off</button>'}<span class="p-rec px">${V.label||'Trailer'}</span></div>`;
+  if (p.video) { const V = p.video; imgs.splice(V.after, 0, vidBox(V)); }
+  (p.more||[]).forEach(V => imgs.splice(V.after, 0, vidBox(V)));   // extra videos: 'after' counts the videos already placed
   if (p.play) imgs.splice((p.video && !p.playFirst ? p.video.after + 1 : 1), 0, `<section class="p-play${p.play==='wizard'?' wiz':''}" data-cursor="" aria-label="Play ${p.name}">${playHTML(p)}</section>`);
   slidesEl.innerHTML = imgs.join('');
   setupPlay(p);
@@ -444,16 +446,17 @@ function fill(p){
   view.classList.remove('cleared');
   document.title = `${p.name} — Shahzaib Aamir Mughal`;
 }
-let vidObs = null;
+let vidObs = [];
 function setupVideo(){
-  if (vidObs) { vidObs.disconnect(); vidObs = null; }
-  const box = slidesEl.querySelector('.p-video'); if (!box) return;
-  const v = box.querySelector('video'), btn = box.querySelector('.p-sound');
-  const sync = () => { btn.textContent = v.muted ? 'Sound off' : 'Sound on'; box.dataset.cursor = v.muted ? 'Sound on' : 'Mute'; box.classList.toggle('live', !v.muted); };
-  if (btn) box.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (v.paused) v.play().catch(()=>{}); sync(); });
-  if (reduce) { v.controls = true; return; }
-  vidObs = new IntersectionObserver(([en]) => { if (en.isIntersecting) v.play().catch(()=>{}); else v.pause(); }, {threshold:.35});
-  vidObs.observe(box);
+  vidObs.forEach(o => o.disconnect()); vidObs = [];
+  slidesEl.querySelectorAll('.p-video').forEach(box => {
+    const v = box.querySelector('video'), btn = box.querySelector('.p-sound');
+    const sync = () => { btn.textContent = v.muted ? 'Sound off' : 'Sound on'; box.dataset.cursor = v.muted ? 'Sound on' : 'Mute'; box.classList.toggle('live', !v.muted); };
+    if (btn) box.addEventListener('click', e => { e.stopPropagation(); v.muted = !v.muted; if (v.paused) v.play().catch(()=>{}); sync(); });
+    if (reduce) { v.controls = true; return; }
+    const o = new IntersectionObserver(([en]) => { if (en.isIntersecting) v.play().catch(()=>{}); else v.pause(); }, {threshold:.35});
+    o.observe(box); vidObs.push(o);
+  });
 }
 function xp(){
   const max = scroller.scrollHeight - scroller.clientHeight;
