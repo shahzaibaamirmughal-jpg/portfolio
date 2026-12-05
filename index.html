@@ -1,23 +1,149 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One Voice: AI covers in my own voice — Shahzaib Aamir Mughal</title>
-<meta name="description" content="A personal Android app that trains on your voice and sings the songs you love back in your voice, in each artist's style. Brand, UI/UX and motion, built as a working app.">
-<link rel="canonical" href="https://shahzaibmughal.vercel.app/onevoice/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="One Voice: AI covers in my own voice">
-<meta property="og:description" content="A personal Android app that sings the songs you love back in your voice. Brand, UI/UX and motion, built as a working app.">
-<meta property="og:url" content="https://shahzaibmughal.vercel.app/onevoice/">
-<meta property="og:image" content="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/og-onevoice.jpg">
+<title>Shahzaib Aamir Mughal — Brand, UI/UX &amp; Game Designer</title>
+<meta name="description" content="Brand identity, UI/UX and game design by Shahzaib Aamir Mughal, a designer in Lahore, Pakistan.">
+<meta property="og:title" content="Shahzaib Aamir Mughal — Brand, UI/UX &amp; Game Designer">
+<meta property="og:description" content="Player 1: brand identity, UI/UX and game design. Lahore.">
+<meta property="og:url" content="https://shahzaibmughal.vercel.app/">
+<link rel="canonical" href="https://shahzaibmughal.vercel.app/">
+<meta property="og:image" content="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/og-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/og-onevoice.jpg">
-<link rel="icon" href="/favicon.png">
-<script>location.replace('/#/onevoice');</script>
-<style>html,body{background:#0D0410;color:#F7EDF5;font:15px system-ui,sans-serif;display:grid;place-items:center;height:100%;margin:0}a{color:inherit}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<!-- bump v= on every update so browsers fetch the new files -->
+<link rel="stylesheet" href="/style.css?v=20261204b">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
-<body><a href="/#/onevoice">Open the One Voice case study</a></body>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="intro" aria-hidden="true">
+  <div class="intro-inner">
+    <span class="face face-intro" id="intro-face"><canvas id="intro-pix" width="764" height="1024"></canvas><span class="face-layers"><img src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-base.png" alt=""><img class="brows" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-brows.png" alt=""><img class="stache" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-stache.png" alt=""><img class="glasses" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-glasses.png" alt=""><span class="glint"></span></span></span>
+    <p class="px" id="intro-name">Shahzaib Aamir Mughal</p>
+    <div class="hp"><span class="px">HP</span><span class="hp-bar"><i id="hp-fill"></i></span><span class="px" id="hp-num">0%</span></div>
+  </div>
+</div>
+
+<header class="mast">
+  <a class="mast-col mast-name" href="#/" id="cv-link" data-cursor="Download CV" aria-label="Download Shahzaib Aamir Mughal's CV (PDF)"><span class="face face-logo" id="mast-face"><span class="face-layers"><img src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-base.png" alt=""><img class="brows" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-brows.png" alt=""><img class="stache" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-stache.png" alt=""><img class="glasses" src="https://res.cloudinary.com/exsneqjm/image/upload/portfolio/face-glasses.png" alt=""><span class="glint"></span></span></span><span class="sr-only">Shahzaib Aamir Mughal</span></a>
+  <div class="mast-col">Brand, UI/UX &amp; Game Designer</div>
+  <div class="mast-col">
+    Lahore, Pakistan<br>
+    31.5204° N, 74.3587° E<br>
+    <span id="clock">--:--</span> PKT
+  </div>
+  <div class="mast-col">
+    <button type="button" id="copy-email" class="linkish">Copy email</button><br>
+    <a href="https://www.linkedin.com/in/shahzaib-aamir-mughal-31839a328" target="_blank" rel="noopener">LinkedIn</a><br>
+    <a href="tel:+923216047377">+92 321 6047377</a>
+  </div>
+  <nav class="mast-col">
+    <a href="#/" data-home>Work</a><br>
+    <a href="#/about">About</a>
+  </nav>
+</header>
+
+<main id="home">
+  <div class="heading" aria-live="polite">
+    <p id="h-top">Brand identity, interface &amp; game design</p>
+    <p id="h-bottom">Shahzaib Aamir Mughal</p>
+    <p class="press px" aria-hidden="true"><span>&#9654;</span>Select a stage</p>
+    <div class="modes px" id="modes" role="group" aria-label="Show work by type">
+      <button type="button" data-f="all" class="on" aria-pressed="true">All <i></i></button>
+      <button type="button" data-f="branding" aria-pressed="false">Branding <i></i></button>
+      <button type="button" data-f="uiux" aria-pressed="false">UI/UX <i></i></button>
+      <button type="button" data-f="game" aria-pressed="false">Game design <i></i></button>
+    </div>
+  </div>
+  <div class="strip-wrap">
+    <ul class="strip" id="strip"></ul>
+  </div>
+</main>
+
+<section id="project" hidden aria-label="Project">
+  <div class="p-scroll" id="p-scroll" tabindex="-1">
+    <header class="p-head">
+      <h1 class="p-name" id="p-name"></h1>
+      <dl class="p-meta" id="p-meta"></dl>
+      <p class="p-idea" id="p-idea" hidden></p>
+      <p class="p-did" id="p-did" hidden></p>
+    </header>
+    <div class="p-slides" id="p-slides" data-cursor="Return"></div>
+    <a class="p-end" id="p-end" data-cursor="Next"></a>
+  </div>
+  <div class="xp" aria-hidden="true"><span class="px">XP</span><span class="xp-bar"><i id="xp-fill"></i></span><span class="px" id="xp-stage"></span></div>
+  <button type="button" class="p-close linkish" id="p-close">Close</button>
+  <a class="p-side side-prev" id="side-prev" data-cursor="Previous"></a>
+  <a class="p-side side-next" id="side-next" data-cursor="Next"></a>
+</section>
+
+<section id="about" hidden aria-label="About">
+  <div class="about-inner">
+    <p class="about-lede">I design brand identities and the interfaces they live in: logos, type systems and guidelines, through to app and game screens ready for developers.</p>
+    <div class="how">
+      <h2>How I work</h2>
+      <ol class="how-steps">
+        <li><span class="px">01</span><h3>Research</h3><p>Every project starts with the brand's story: what it stands for, who it speaks to, and why it wants to look the way it does.</p></li>
+        <li><span class="px">02</span><h3>Mood boards</h3><p>I stack up visuals into mood boards and pitch them to the client: this is how the brand should look and feel.</p></li>
+        <li><span class="px">03</span><h3>Design</h3><p>Once the direction is agreed, I build the identity and carry it through every touchpoint until the work is finished.</p></li>
+      </ol>
+      <h2>What I'm best at</h2>
+      <p class="how-best">Research, and turning it into a clear visual direction through mood boards. As a game designer and a gamer myself, I bring a wide visual vocabulary and a steady flow of concepts, backed by good design taste.</p>
+    </div>
+    <div class="about-cols">
+      <div>
+        <h2>Experience</h2>
+        <ul class="cv">
+          <li><span>Executive Designer, Mahmood Group</span><span>Sep 2026 — now</span></li>
+          <li><span>Brand &amp; UI/UX Designer, Keeso Skincare</span><span>2026</span></li>
+          <li><span>Lead UI/UX Designer, Delenzo Technologies</span><span>2025 — 2026</span></li>
+          <li><span>Lead Graphic &amp; UI/UX Designer, Eskizo Digital</span><span>2024</span></li>
+          <li><span>Freelance UI/UX &amp; Graphic Designer</span><span>2022 — 2023</span></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Education</h2>
+        <ul class="cv">
+          <li><span>B.Des, Visual Communication &amp; Design, COMSATS University Islamabad</span><span>2021 — 2025</span></li>
+        </ul>
+        <h2>Game design</h2>
+        <p>Personal game projects as sole designer: game and character concepts, worlds, HUD and UI, from first sketch to a playable build.</p>
+        <p><b>Castle Rush:</b> designed and built from scratch, from Figma to a playable web game and a downloadable Android app. <a href="/castle-rush/" style="text-decoration:underline">Play it</a></p>
+        <p><b>Wizard's Anarchy:</b> my character concepts as a short story game, with four playable hero cards and each one's journey from my rough idea to final art. <a href="/wizards-anarchy/" style="text-decoration:underline">Play it</a></p>
+        <h2>How I make characters</h2>
+        <p>I'm a designer, not an illustrator, and I can't draw final art. The ideas are mine: each character's concept, look, personality and story. I sketch them rough, explain what I imagine, and commission an illustrator to draw the final art. That goes for the characters and game art across this site, except Castle Rush, which I drew myself in a simple style I can fully handle.</p>
+        <h2>Tools</h2>
+        <p>Figma, Illustrator, Photoshop, Framer</p>
+        <h2>AI</h2>
+        <p>Claude for prototyping, design docs and workflow automation. Higgsfield for AI image and video, product visuals and motion.</p>
+        <h2>Contact</h2>
+        <p><a href="mailto:shahzaibaamir24@gmail.com">shahzaibaamir24@gmail.com</a></p>
+        <p><a href="tel:+923216047377">+92 321 6047377</a> - <a href="https://wa.me/923216047377" target="_blank" rel="noopener">WhatsApp</a></p>
+        <p><a href="https://www.linkedin.com/in/shahzaib-aamir-mughal-31839a328" target="_blank" rel="noopener">LinkedIn</a> - Lahore, Pakistan</p>
+        <p><a href="#/" class="cv-dl">Download CV (PDF)</a></p>
+        <p class="hint px">Player 2? Try <span class="keys">↑ ↑ ↓ ↓ ← → ← →</span> B A</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+<div id="cursor" aria-hidden="true"><span></span></div>
+
+<script src="/app.js?v=20261205d"></script>
+<script src="/bg.js?v=20261204b"></script>
+<script src="/cv.js?v=20261204b"></script>
+<script src="/ad.js?v=20261204b"></script>
+<script src="/game.js?v=20261204b"></script>
+</body>
 </html>
